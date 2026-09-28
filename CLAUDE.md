@@ -8,7 +8,7 @@ One file: `index.html`. All data is embedded inline as a JS array (parsed from `
 
 ## Data source
 
-`expressions.csv` — 58 rows + header, 7 columns:
+`expressions.csv` — 63 rows + header, 7 columns:
 
 | column | used in game? |
 |---|---|
@@ -24,27 +24,46 @@ One row (`a buenas horas mangas verdes`) uses RFC-4180 quoting. Use Python's `cs
 
 - Deck shuffled at the start of each session (Fisher–Yates).
 - One card at a time: expression in large text, four answer buttons (1 correct + 3 distractors, shuffled).
-- On answer: correct → green button + confetti burst; wrong → dark-red button, correct button highlighted green.
+- On answer: correct → green button + confetti burst; wrong → red button, correct button highlighted green.
 - Example sentence revealed after every answer.
 - "Siguiente →" button advances to next card (also triggered by Enter/Space).
 - Keyboard shortcuts: 1–4 to pick an answer, Enter/Space to advance or start/restart.
-- End screen: final score, motivational message based on % (< 50% / 50–80% / > 80%), "Jugar de nuevo" reshuffles.
+- End screen: final score + %, title and badge icon based on % (< 50% / 50–80% / ≥ 80%), "Jugar de nuevo" reshuffles, list of missed expressions to review.
 
-## UI / style rules — "warm peach" theme (tweakcn-derived)
+## UI / style rules — "Bauhaus poster" theme
+
+Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black offset shadows, primary-colour blocks.
+
+### Colour rule
+
+- **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`) and the card header strip.
+- **Red as composition accent:** besides "wrong", red is used for the card's top-right corner block and the bottom-left circle.
+- **Blue = info.** `¿QUÉ SIGNIFICA?` tag, score box, answer number circles, progress fill, example bar + "EJEMPLO" label, stats-bar offset shadow, results badge and % box.
+- **Green = correct, red = wrong.** Used only for answer states and the stats-bar icons.
+- **Exception:** start-screen mode icons use a Bauhaus shape set — Rápida = blue circle, Sesión media = red square, Sesión completa = yellow square.
+
+### Rules
 
 - **No emojis anywhere.** Use [Lucide](https://lucide.dev) icons inlined as SVG (no CDN script tag — paste raw SVG markup so the file works fully offline).
 - **No app title/header.** Quiz views start directly with the progress bar.
-- Font: **Chocolate Classical Sans** 400/700 via Google Fonts (only ships those two weights — never request 800).
-- Page background: warm cream `#fbf7ec` (flat, no gradients).
-- Card: `#fdfcf6`, `border-radius: 16px`, **1.5px terracotta border** `#e89972`, **hard offset shadow** `3px 3px 0 0 #f5c8b3` (peach, no blur). This stamped/sticker shape is the dominant visual signal — apply to all raised elements.
-- **Answer buttons: all share the same white background** with the terracotta border. Number badge `.num` is a cream square (`#fbf3dc` bg, `#e89972` border, terracotta text).
-- Correct reveal: green `#2fa84f` (border `#1f7a37`), white text.
-- Wrong reveal: dark red `#b8401f` (border `#7a2516`), white text.
-- On reveal, the check/x icon is a **small white circle pinned to the top-right corner of the answer**, sitting ~12px outside the bounding box, with a 2px coloured border matching the state (green for correct, dark-red for wrong).
-- Primary CTA button (`.btn`): terracotta `#a83626` bg, white text, hard peach shadow. Press state collapses the shadow and translates 2px down/right (stamped-button feel).
-- Progress bar: cream `#fbf3dc` track with terracotta border; fill is **cyan `#5CD4E4`** (solid, not gradient).
-- Example sentence box: cyan-tinted background `#e8f9fc` with 1.5px `#5CD4E4` border and a thicker 4px `#5CD4E4` left border.
-- Stats pill: **white rounded pill, centered, overlapping the top edge of the card** (negative `margin-bottom`, positioned above with `z-index`). Contains a green-filled circle around the check (`#2fa84f`) and a red-filled circle around the X (`#d83b3b`), both with white SVG strokes.
+- **No page-corner/background decorations** (no floating shapes on the page). The dotted paper is the only background texture. The only decoration is the card's red circle (see Card).
+- Fonts (Google Fonts): **Fraunces 900** for headings, the expression and mode names (sentence case, never uppercase); **Archivo** 400/600/700 for body and answers; **JetBrains Mono** 400/700 for small labels, counts, score, stats and buttons. Body paragraphs are never uppercase.
+- Page background: `--paper` with a 14px dot grid (`radial-gradient` dots only — no lighting gradients).
+- Card: `--sheet`, 3px black border, `border-radius: 6px`, `7px 7px 0 0` black shadow, and a **12px yellow strip** across the top ending in a **64px red block in the top-right corner**, separated by a 3px black line (`.card::before`). A **red circle** (120px, 96px on mobile, black border) peeks out from behind the bottom-left corner (`.card::after`, `z-index: -1`) to balance the red corner diagonally.
+- Raised elements (answers, mode buttons, missed cards): white, 2.5px black border, `border-radius: 4px`, `4px 4px 0 0` black shadow. Hover lifts 1px; press translates onto the shadow (shadow collapses to 0).
+- Answer numbers: all identical — **blue circle**, black border, white mono digit.
+- Answers are spaced **20px apart** so the reveal marks (~12px outside the top-right corner) don't overlap the answer above.
+- Correct reveal: `--green` bg, white text. Wrong reveal: `--red` bg, white text. The number circle turns white. Unchosen answers fade to 45% and drop onto their shadow.
+- Reveal mark: white circle with black border pinned ~12px outside the top-right corner; check icon green, x icon red.
+- Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow. Full width inside the quiz and results cards.
+- Progress bar: white track, black border, square ends; fill is **diagonal blue stripes** with a black right edge.
+- Score: mono text, white on a blue box.
+- Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
+- Prompt `¿QUÉ SIGNIFICA?`: small blue mono tag, left-aligned.
+- Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
+- Example box: white, black border, full-height 12px blue bar on the left via `box-shadow: inset 12px 0 0` (not a thick `border-left`, which mitres into a parallelogram), prefixed with a blue mono "EJEMPLO —" label.
+- Results screen (left-aligned): badge circle + title on one row; then a joined **score block** — white box with the big serif `n / N` and a blue box with the `%` — sharing one black border and shadow; then the full-width "Jugar de nuevo" button and the missed-expressions list. No motivational description text.
+- Confetti colours: blue, yellow, red, green, black.
 - All transitions 150–250 ms ease-out.
 - Mobile-friendly: max-width 520px container, large tap targets.
 
@@ -52,36 +71,40 @@ One row (`a buenas horas mangas verdes`) uses RFC-4180 quoting. Use Python's `cs
 
 | Var | Value | Use |
 |---|---|---|
-| `--bg` | `#fbf7ec` | page bg |
-| `--card` | `#fdfcf6` | card bg |
-| `--ink` | `#1c1b17` | body text |
-| `--primary` | `#a83626` | CTA, score, prompt, brand accents |
-| `--primary-dark` | `#7a2516` | CTA border |
-| `--accent` | `#fbf3dc` | number badge bg, progress track, count chip |
-| `--border` | `#e89972` | all 1.5px borders |
-| `--shadow-color` | `#f5c8b3` | hard offset shadow |
-| `--shadow-hard` | `3px 3px 0 0 var(--shadow-color)` | card / CTA |
-| `--shadow-hard-sm` | `2px 2px 0 0 var(--shadow-color)` | answer buttons, stats pill |
+| `--paper` | `#F2EBDA` | page bg (with dot grid) |
+| `--sheet` | `#FFFBF1` | card bg |
+| `--surface` | `#ffffff` | answers, buttons, example, progress track |
+| `--ink` | `#141414` | text, all borders, all hard shadows |
+| `--muted-ink` | `#555` | secondary text |
+| `--blue` / `--blue-light` | `#2447B8` / `#3b5fd6` | info colour / progress stripe |
+| `--yellow` | `#F2C230` | action colour |
+| `--green` | `#1E9E55` | correct |
+| `--red` | `#D8392B` | wrong |
+| `--border` | `2.5px solid var(--ink)` | standard border |
+| `--shadow` | `4px 4px 0 0 var(--ink)` | raised elements |
+| `--shadow-lg` | `7px 7px 0 0 var(--ink)` | card |
+| `--serif` / `--sans` / `--mono` | Fraunces / Archivo / JetBrains Mono | font stacks |
 
 ## Current quiz UI layout (top → bottom)
 
 ```
-[progress bar (cyan fill on cream track) ←——] [score: n / 58]
-                  [white pill: ✓ count | ✗ count]   ← overlaps card top
-[card:
-  ¿QUÉ SIGNIFICA?
-  <expression text>
-  [btn 1] [btn 2] [btn 3] [btn 4]   ← all white, terracotta border
-  <example sentence — cyan-bordered, hidden until answered>
-  [Siguiente →]
+[progress bar (blue stripes on white track) ←——] [score box: n / N]
+                  [black bar: ✓ count | ✗ count]   ← overlaps card top
+[card (yellow strip on top, red top-right block, red circle behind bottom-left):
+  [¿QUÉ SIGNIFICA?]   ← blue tag
+  <expression text>   ← Fraunces serif
+  [btn 1] [btn 2] [btn 3] [btn 4]   ← white, black border, blue number circles
+  <EJEMPLO — example sentence, blue left bar, hidden until answered>
+  [SIGUIENTE →]   ← yellow
 ]
 ```
 
 ## Score / progress semantics
 
-- Progress bar fills by 1/58 **as soon as the player answers** (correct or not).
-- Score counter shows `(correct + wrong) / 58` — total **answered**, matching the progress bar.
-- Stats pill shows running correct and wrong counts with check/x Lucide icons inside coloured circles.
+- N = session deck size (5, 10, or all 63).
+- Progress bar fills by 1/N **as soon as the player answers** (correct or not).
+- Score counter shows `(correct + wrong) / N` — total **answered**, matching the progress bar.
+- Stats bar shows running correct and wrong counts with check/x Lucide icons inside coloured circles.
 
 ## Tech constraints
 
