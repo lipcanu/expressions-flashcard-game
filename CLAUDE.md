@@ -8,10 +8,13 @@ One file: `index.html`. All data is embedded inline as a JS array (parsed from `
 
 ## Data source
 
-`expressions.csv` — 63 rows + header, 7 columns:
+`expressions.csv` — header + one row per card, 10 columns (batch 1 = 62, batch 2 = 28, total 90):
 
 | column | used in game? |
 |---|---|
+| `batch` | yes — deck the card belongs to (`1`, `2`); the player picks Lote 1, Lote 2 or Todos on the start screen. Embedded as a numeric `"batch"` field in each `EXPRESSIONS` entry |
+| `type` | not yet shown — `refrán` / `locución` / `frase hecha`. Embedded as `"type"` |
+| `register` | not yet shown — `neutro` / `coloquial` / `vulgar` (a card joining variants takes the strongest). Embedded as `"register"` |
 | `expression` | yes — shown as the question |
 | `meaning_en` | **no** — never shown to the player |
 | `meaning_es` | yes — the correct answer |
@@ -21,6 +24,8 @@ One file: `index.html`. All data is embedded inline as a JS array (parsed from `
 One row (`a buenas horas mangas verdes`) uses RFC-4180 quoting. Use Python's `csv` module (not naïve `split(',')`) if re-embedding.
 
 ## Game mechanics
+
+- Start screen has a **Lote** picker (Lote 1 / Lote 2 / Todos) above the session modes. Selection is kept when returning to the start screen. A batch with 0 cards is disabled; session counts update for the selected deck.
 
 - Deck shuffled at the start of each session (Fisher–Yates).
 - One card at a time: expression in large text, four answer buttons (1 correct + 3 distractors, shuffled).
@@ -101,7 +106,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 ## Score / progress semantics
 
-- N = session deck size (5, 10, or all 63).
+- N = session deck size (5, 10, or all cards in the selected Lote; capped by the deck size).
 - Progress bar fills by 1/N **as soon as the player answers** (correct or not).
 - Score counter shows `(correct + wrong) / N` — total **answered**, matching the progress bar.
 - Stats bar shows running correct and wrong counts with check/x Lucide icons inside coloured circles.
