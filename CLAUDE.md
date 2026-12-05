@@ -8,11 +8,13 @@ One file: `index.html`. All data is embedded inline as a JS array (parsed from `
 
 ## Data source
 
-`expressions.csv` — 63 rows + header, 8 columns (batch 1 = 63, batch 2 = 0 so far):
+`expressions.csv` — header + one row per card, 10 columns (batch 1 = 62, batch 2 = 28, total 90):
 
 | column | used in game? |
 |---|---|
 | `batch` | yes — deck the card belongs to (`1`, `2`); the player picks Lote 1, Lote 2 or Todos on the start screen. Embedded as a numeric `"batch"` field in each `EXPRESSIONS` entry |
+| `type` | not yet shown — `refrán` / `locución` / `frase hecha`. Embedded as `"type"` |
+| `register` | not yet shown — `neutro` / `coloquial` / `vulgar` (a card joining variants takes the strongest). Embedded as `"register"` |
 | `expression` | yes — shown as the question |
 | `meaning_en` | **no** — never shown to the player |
 | `meaning_es` | yes — the correct answer |
