@@ -8,31 +8,32 @@ One file: `index.html`. All data is embedded inline as a JS array (parsed from `
 
 ## Data source
 
-`expressions.csv` — header + one row per card, 10 columns (batch 1 = 62, batch 2 = 28, total 90):
+`expressions.csv` — header + one row per card, 11 columns (batch 1 = 62, batch 2 = 28, total 90):
 
 | column | used in game? |
 |---|---|
-| `batch` | yes — deck the card belongs to (`1`, `2`); the player picks Lote 1, Lote 2 or Todos on the start screen. Embedded as a numeric `"batch"` field in each `EXPRESSIONS` entry |
-| `type` | not yet shown — `refrán` / `locución` / `frase hecha`. Embedded as `"type"` |
-| `register` | not yet shown — `neutro` / `coloquial` / `vulgar` (a card joining variants takes the strongest). Embedded as `"register"` |
+| `batch` | yes — level the card belongs to: `1` = **Nivel B2**, `2` = **Nivel C1**. The player picks Todos / Nivel C1 / Nivel B2 on the start screen. Embedded as a numeric `"batch"` field in each `EXPRESSIONS` entry |
+| `type` | yes — `refrán` / `locución` / `frase hecha`, shown in the meta strip after answering. Embedded as `"type"` |
+| `register` | yes — `neutro` / `coloquial` / `vulgar` (a card joining variants takes the strongest), shown in the meta strip after answering (`neutro` is not shown). Embedded as `"register"` |
 | `expression` | yes — shown as the question |
 | `meaning_en` | **no** — never shown to the player |
 | `meaning_es` | yes — the correct answer |
 | `example_es` | yes — revealed after the player answers |
+| `highlight` | yes — the exact substring of `example_es` that is the expression as used in that sentence (e.g. `Metí la pata`); marked in the example. Must occur verbatim in `example_es`. Embedded as `"highlight"` |
 | `distractor_1/2/3` | yes — the three wrong options |
 
-One row (`a buenas horas mangas verdes`) uses RFC-4180 quoting. Use Python's `csv` module (not naïve `split(',')`) if re-embedding.
+Some rows use RFC-4180 quoting (commas inside fields). Use Python's `csv` module (not naïve `split(',')`) if re-embedding. Embedded entry key order: `batch, type, register, expression, correct, example, highlight, distractors`.
 
 ## Game mechanics
 
-- Start screen has a **Lote** picker (Lote 1 / Lote 2 / Todos) above the session modes. Selection is kept when returning to the start screen. A batch with 0 cards is disabled; session counts update for the selected deck.
+- Start screen: title **«¿Te sabes las expresiones?»** (no description text), then the **level picker** (Todos / Nivel C1 / Nivel B2 — Todos is first and selected by default), then the three session modes. Selection is kept when returning to the start screen. A level with 0 cards is disabled; session counts update for the selected level. No type filter.
 
 - Deck shuffled at the start of each session (Fisher–Yates).
 - One card at a time: expression in large text, four answer buttons (1 correct + 3 distractors, shuffled).
 - On answer: correct → green button + confetti burst; wrong → red button, correct button highlighted green.
-- Example sentence revealed after every answer.
+- Example sentence revealed after every answer, with the `highlight` span marked, plus the type/register meta strip.
 - "Siguiente →" button advances to next card (also triggered by Enter/Space).
-- Keyboard shortcuts: 1–4 to pick an answer, Enter/Space to advance or start/restart.
+- Keyboard: 1–4 to pick an answer, Enter/Space to advance, Enter/Space on the results screen to go back to the start screen. The start screen has **no custom shortcuts** — it is plain keyboard-navigable: Tab moves level picker → mode buttons, arrow keys change the level inside the picker (radiogroup with roving tabindex), Enter/Space activates. Buttons show a 3px blue `:focus-visible` ring.
 - End screen: final score + %, title and badge icon based on % (< 50% / 50–80% / ≥ 80%), "Jugar de nuevo" reshuffles, list of missed expressions to review.
 
 ## UI / style rules — "Bauhaus poster" theme
@@ -43,8 +44,9 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 - **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`) and the card header strip.
 - **Red as composition accent:** besides "wrong", red is used for the card's top-right corner block and the bottom-left circle.
-- **Blue = info.** `¿QUÉ SIGNIFICA?` tag, score box, answer number circles, progress fill, example bar + "EJEMPLO" label, stats-bar offset shadow, results badge and % box.
+- **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, score box, answer number circles, progress fill, example bar + "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
 - **Green = correct, red = wrong.** Used only for answer states and the stats-bar icons.
+- **Ink (black) = warning.** The `vulgar` register box is inverted (black bg, white text, Lucide `triangle-alert`) — never red, since red means "wrong".
 - **Exception:** start-screen mode icons use a Bauhaus shape set — Rápida = blue circle, Sesión media = red square, Sesión completa = yellow square.
 
 ### Rules
@@ -55,6 +57,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Fonts (Google Fonts): **Fraunces 900** for headings, the expression and mode names (sentence case, never uppercase); **Archivo** 400/600/700 for body and answers; **JetBrains Mono** 400/700 for small labels, counts, score, stats and buttons. Body paragraphs are never uppercase.
 - Page background: `--paper` with a 14px dot grid (`radial-gradient` dots only — no lighting gradients).
 - Card: `--sheet`, 3px black border, `border-radius: 6px`, `7px 7px 0 0` black shadow, and a **12px yellow strip** across the top ending in a **64px red block in the top-right corner**, separated by a 3px black line (`.card::before`). A **red circle** (120px, 96px on mobile, black border) peeks out from behind the bottom-left corner (`.card::after`, `z-index: -1`) to balance the red corner diagonally.
+- Level picker: one **joined segmented bar** (white, 2.5px black border, `border-radius: 4px`, `4px 4px 0 0` shadow on the whole bar; segments divided by black lines). Each segment: Fraunces name + mono count — `90 expresiones` on wide screens, `90 expr.` at ≤420px. Selected = blue bg, white text. Hover on unselected = `--paper` bg. Disabled = hatched, faded.
 - Raised elements (answers, mode buttons, missed cards): white, 2.5px black border, `border-radius: 4px`, `4px 4px 0 0` black shadow. Hover lifts 1px; press translates onto the shadow (shadow collapses to 0).
 - Answer numbers: all identical — **blue circle**, black border, white mono digit.
 - Answers are spaced **20px apart** so the reveal marks (~12px outside the top-right corner) don't overlap the answer above.
@@ -66,7 +69,10 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
 - Prompt `¿QUÉ SIGNIFICA?`: small blue mono tag, left-aligned.
 - Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
-- Example box: white, black border, full-height 12px blue bar on the left via `box-shadow: inset 12px 0 0` (not a thick `border-left`, which mitres into a parallelogram), prefixed with a blue mono "EJEMPLO —" label.
+- Reveal block (shown after answering, one Mondrian-style stack of joined boxes sharing borders, no shadow):
+  - **Header box**: small blue box, white mono uppercase `Ejemplo de uso`, `width: fit-content`, sitting on top of the example box (no bottom border).
+  - **Example box**: white, black border, full-height 12px blue bar on the left via `box-shadow: inset 12px 0 0` (not a thick `border-left`, which mitres into a parallelogram). No inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
+  - **Meta strip** directly under it (no top border): white cells with mono uppercase values — type (wider cell), then register (omitted for `neutro`; `vulgar` = black cell with white text + warning icon) — closed by a 16px blue block on the right. No "Tipo/Registro" labels.
 - Results screen (left-aligned): badge circle + title on one row; then a joined **score block** — white box with the big serif `n / N` and a blue box with the `%` — sharing one black border and shadow; then the full-width "Jugar de nuevo" button and the missed-expressions list. No motivational description text.
 - Confetti colours: blue, yellow, red, green, black.
 - All transitions 150–250 ms ease-out.
@@ -99,14 +105,16 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
   [¿QUÉ SIGNIFICA?]   ← blue tag
   <expression text>   ← Fraunces serif
   [btn 1] [btn 2] [btn 3] [btn 4]   ← white, black border, blue number circles
-  <EJEMPLO — example sentence, blue left bar, hidden until answered>
+  [EJEMPLO DE USO]                         ← blue header box, hidden until answered
+  <example sentence, highlight underlined> ← blue left bar
+  [LOCUCIÓN | COLOQUIAL |▌]                ← meta strip, blue end block
   [SIGUIENTE →]   ← yellow
 ]
 ```
 
 ## Score / progress semantics
 
-- N = session deck size (5, 10, or all cards in the selected Lote; capped by the deck size).
+- N = session deck size (5, 10, or all cards in the selected level; capped by the deck size).
 - Progress bar fills by 1/N **as soon as the player answers** (correct or not).
 - Score counter shows `(correct + wrong) / N` — total **answered**, matching the progress bar.
 - Stats bar shows running correct and wrong counts with check/x Lucide icons inside coloured circles.
@@ -119,7 +127,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 ## Repository & deployment
 
-- Remote: `git@github.com:lipcanu/expressions-flashcard-game.git` (default branch: `main`)
+- Remote: `https://github.com/lipcanu/expressions-flashcard-game.git` (default branch: `main`)
 - Live URL: https://lipcanu.github.io/expressions-flashcard-game/ (GitHub Pages, served from root of `main`)
 - **Never push to GitHub without explicit confirmation from Diana.**
 - Tracked files: `index.html`, `expressions.csv`, `CLAUDE.md`, `README.md`.

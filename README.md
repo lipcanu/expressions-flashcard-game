@@ -6,11 +6,11 @@ A single-file flashcard quiz to memorise Spanish idiomatic expressions (90 so fa
 
 ## How it works
 
-- Pick a batch (Lote 1, Lote 2 or Todos) and a session length, then the deck is shuffled.
+- Pick a level (Todos, Nivel C1 or Nivel B2) and a session length, then the deck is shuffled.
 - Each card shows an expression in Spanish; pick the correct meaning from four options.
 - Answer with mouse or keyboard (`1`–`4` to choose, `Enter`/`Space` to advance).
-- An example sentence is revealed after each answer.
-- Final score and a motivational message at the end; play again to reshuffle.
+- After each answer, an example sentence is revealed with the expression marked, along with its type (refrán, locución, frase hecha) and register (coloquial, vulgar).
+- Final score at the end, plus a list of the expressions you missed; play again to reshuffle.
 
 ## Files
 
