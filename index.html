@@ -345,13 +345,15 @@
     text-underline-offset: 3px;
     text-decoration-skip-ink: none;
   }
+  /* top row of the stack: blue header box + an empty white box filling the rest */
+  .example-top { display: flex; border: var(--border); border-bottom: 0; }
+  .example-top::after { content: ""; flex: 1; background: var(--surface); }
   .example-head {
-    width: fit-content;
+    flex: 0 0 auto;
     padding: 5px 10px;
     background: var(--blue);
     color: #fff;
-    border: var(--border);
-    border-bottom: 0;
+    border-right: var(--border);
     font-family: var(--mono);
     font-size: 0.68rem;
     font-weight: 700;
@@ -595,7 +597,7 @@
       <h2 class="expression" id="expression"></h2>
       <div class="answers" id="answers" role="list"></div>
       <div class="reveal-block" id="reveal">
-        <div class="example-head">Ejemplo de uso</div>
+        <div class="example-top"><div class="example-head">Ejemplo de uso</div></div>
         <div class="example"><span class="ex-text" id="exText"></span></div>
         <div class="meta" id="meta"></div>
       </div>
