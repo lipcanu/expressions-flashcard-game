@@ -44,7 +44,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 - **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`) and the card header strip.
 - **Red as composition accent:** besides "wrong", red is used for the card's top-right corner block and the bottom-left circle.
-- **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, score box, answer number circles, progress fill, example bar + "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
+- **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, score box, answer number circles, progress fill, "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
 - **Green = correct, red = wrong.** Used only for answer states and the stats-bar icons.
 - **Ink (black) = warning.** The `vulgar` register box is inverted (black bg, white text, Lucide `triangle-alert`) — never red, since red means "wrong".
 - **Exception:** start-screen mode icons use a Bauhaus shape set — Rápida = blue circle, Sesión media = red square, Sesión completa = yellow square.
@@ -71,7 +71,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
 - Reveal block (shown after answering, one Mondrian-style stack of joined boxes sharing borders, no shadow):
   - **Header row**: small blue box, white mono uppercase `Ejemplo de uso`, followed by an empty white box filling the rest of the width (`.example-top::after`), so the top row spans the full block. Sits on top of the example box (no bottom border).
-  - **Example box**: white, black border, full-height 12px blue bar on the left via `box-shadow: inset 12px 0 0` (not a thick `border-left`, which mitres into a parallelogram). No inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
+  - **Example box**: white, black border, `14px 16px` padding. No blue left bar and no inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
   - **Meta strip** directly under it (no top border): white cells with mono uppercase values — type (wider cell), then register (omitted for `neutro`; `vulgar` = black cell with white text + warning icon) — closed by a 16px blue block on the right. No "Tipo/Registro" labels.
 - Results screen (left-aligned): badge circle + title on one row; then a joined **score block** — white box with the big serif `n / N` and a blue box with the `%` — sharing one black border and shadow; then the full-width "Jugar de nuevo" button and the missed-expressions list. No motivational description text.
 - Confetti colours: blue, yellow, red, green, black.
@@ -106,7 +106,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
   <expression text>   ← Fraunces serif
   [btn 1] [btn 2] [btn 3] [btn 4]   ← white, black border, blue number circles
   [EJEMPLO DE USO]                         ← blue header box, hidden until answered
-  <example sentence, highlight underlined> ← blue left bar
+  <example sentence, highlight underlined>
   [LOCUCIÓN | COLOQUIAL |▌]                ← meta strip, blue end block
   [SIGUIENTE →]   ← yellow
 ]
