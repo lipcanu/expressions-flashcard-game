@@ -191,7 +191,7 @@
   /* back to the start screen: yellow (action), raised like the other buttons */
   .home-btn {
     flex-shrink: 0;
-    width: 32px; height: 32px;
+    width: 56px; height: 56px;   /* same height as the Siguiente button: easy to hit with a finger */
     padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
     background: var(--yellow);
@@ -203,7 +203,7 @@
     transition: transform 150ms ease-out, box-shadow 150ms ease-out;
     -webkit-tap-highlight-color: transparent;
   }
-  .home-btn svg.lucide { width: 16px; height: 16px; }
+  .home-btn svg.lucide { width: 24px; height: 24px; }
   .home-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--ink); }
   .home-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
   .progress {
@@ -425,7 +425,8 @@
     font-size: 1rem;
     text-transform: uppercase;
     letter-spacing: 1px;
-    padding: 16px 24px;
+    height: 56px;          /* fixed so the CTA and the home button share one finger-sized height */
+    padding: 0 24px;
     border-radius: 4px;
     background: var(--yellow);
     color: var(--ink);
