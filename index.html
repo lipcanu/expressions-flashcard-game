@@ -317,16 +317,26 @@
   .answer.faded   { opacity: 0.45; box-shadow: none; transform: translate(4px, 4px); }
 
   /* Revealed after answering: example box with a Mondrian strip of joined meta boxes below it */
+  /* Reveal sequence after answering (delays from the click):
+       0ms answers turn green/red → 150ms the block opens → each box is "painted" in with a
+       left/right wipe: 250 example, 450 type, 550 register, 700 blue header + end block,
+       850 white header filler → 900ms Siguiente bar slides up. */
   .reveal-block {
     margin-top: -20px;   /* cancels the card gap while hidden */
-    opacity: 0;
     max-height: 0;
     overflow: hidden;
-    transform: translateY(-6px);
-    transition: opacity 240ms ease-out, transform 240ms ease-out, max-height 250ms ease-out, margin-top 250ms ease-out;
+    transition: max-height 250ms ease-out, margin-top 250ms ease-out;
   }
-  .reveal-block.show { margin-top: 0; opacity: 1; max-height: 500px; transform: translateY(0); }
+  .reveal-block.show { margin-top: 0; max-height: 500px; transition-delay: 150ms; }
+  /* every box owns its full border; neighbours overlap by one border so lines stay single */
+  .paint { clip-path: inset(0 100% 0 0); }
+  .paint.from-right { clip-path: inset(0 0 0 100%); }
+  .reveal-block.show .paint { animation: paint-left 250ms cubic-bezier(.6, 0, .2, 1) var(--d, 0ms) both; }
+  .reveal-block.show .paint.from-right { animation-name: paint-right; }
+  @keyframes paint-left  { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes paint-right { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
   .example {
+    margin-top: -2.5px;
     padding: 16px;
     background: var(--surface);
     border: var(--border);
@@ -345,27 +355,28 @@
     text-decoration-skip-ink: none;
   }
   /* top row of the stack: blue header box + an empty white box filling the rest */
-  .example-top { display: flex; border: var(--border); border-bottom: 0; }
-  .example-top::after { content: ""; flex: 1; background: var(--surface); }
+  .example-top { display: flex; }
+  .example-top-fill { flex: 1; margin-left: -2.5px; background: var(--surface); border: var(--border); }
   .example-head {
     flex: 0 0 auto;
     padding: 4px 12px;
     background: var(--blue);
     color: #fff;
-    border-right: var(--border);
+    border: var(--border);
     font-family: var(--mono);
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
   }
-  .meta { display: flex; background: var(--surface); border: var(--border); border-top: 0; }
-  .meta-cell { flex: 1 1 auto; display: flex; align-items: center; padding: 8px 12px; border-left: var(--border); min-width: 0; }
-  .meta-cell:first-child { border-left: 0; flex-grow: 2; }
+  .meta { display: flex; margin-top: -2.5px; }
+  .meta > * + * { margin-left: -2.5px; }
+  .meta-cell { flex: 1 1 auto; display: flex; align-items: center; padding: 8px 12px; background: var(--surface); border: var(--border); min-width: 0; }
+  .meta-cell:first-child { flex-grow: 2; }
   .meta-value { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-weight: 700; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.2; }
   /* vulgar: inverted ink cell; the end block turns red with a pepper icon (see .meta-fill.vulgar) */
   .meta-cell.vulgar { background: var(--ink); color: #fff; }
-  .meta-fill { flex: 0 0 16px; background: var(--blue); border-left: var(--border); }
+  .meta-fill { flex: 0 0 16px; background: var(--blue); border: var(--border); }
   .meta-fill.vulgar { flex-basis: 40px; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: center; }
   .meta-fill.vulgar svg.lucide { width: 20px; height: 20px; stroke-width: 2.5; }
 
@@ -384,7 +395,7 @@
     visibility: hidden;
     transition: transform 200ms ease-out, visibility 0s linear 200ms;
   }
-  .next-bar.show { transform: translateY(0); visibility: visible; transition: transform 200ms ease-out; }
+  .next-bar.show { transform: translateY(0); visibility: visible; transition: transform 250ms ease-out 900ms; }
   .next-bar .btn { display: flex; width: 100%; max-width: 480px; margin: 0 auto; justify-content: center; }
   /* room under the last answer so the bar never covers it */
   #quiz { padding-bottom: 104px; }
@@ -536,7 +547,9 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.001ms !important;
+      animation-delay: 0ms !important;
       transition-duration: 0.001ms !important;
+      transition-delay: 0ms !important;
     }
   }
 </style>
@@ -610,8 +623,11 @@
       <p class="prompt">¿Qué significa?</p>
       <h2 class="expression" id="expression"></h2>
       <div class="reveal-block" id="reveal">
-        <div class="example-top"><div class="example-head">Ejemplo de uso</div></div>
-        <div class="example"><span class="ex-text" id="exText"></span></div>
+        <div class="example-top">
+          <div class="example-head paint" style="--d: 700ms">Ejemplo de uso</div>
+          <div class="example-top-fill paint from-right" style="--d: 850ms"></div>
+        </div>
+        <div class="example paint" style="--d: 250ms"><span class="ex-text" id="exText"></span></div>
         <div class="meta" id="meta"></div>
       </div>
       <div class="answers" id="answers" role="list"></div>
@@ -757,17 +773,19 @@ const PEPPER_ICON = '<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">
 // neutro is the default register, so it gets no box
 function fillMeta(el, card) {
   el.innerHTML = '';
-  const add = (value, cls) => {
+  const add = (value, cls, paint, delay) => {
     const c = document.createElement('div');
-    c.className = 'meta-cell' + (cls ? ' ' + cls : '');
+    c.className = 'meta-cell paint ' + paint + (cls ? ' ' + cls : '');
+    c.style.setProperty('--d', delay);
     c.innerHTML = '<span class="meta-value"></span>';
     c.lastChild.append(value);
     el.appendChild(c);
   };
-  add(card.type);
-  if (card.register !== 'neutro') add(card.register, card.register === 'vulgar' ? 'vulgar' : '');
+  add(card.type, '', 'from-left', '450ms');
+  if (card.register !== 'neutro') add(card.register, card.register === 'vulgar' ? 'vulgar' : '', 'from-right', '550ms');
   const fill = document.createElement('div');
-  fill.className = 'meta-fill';
+  fill.className = 'meta-fill paint from-right';
+  fill.style.setProperty('--d', '700ms');
   // vulgar: the end block turns red and carries a pepper ("spicy") icon
   if (card.register === 'vulgar') { fill.classList.add('vulgar'); fill.innerHTML = PEPPER_ICON; }
   el.appendChild(fill);

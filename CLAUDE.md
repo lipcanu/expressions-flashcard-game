@@ -32,7 +32,7 @@ Some rows use RFC-4180 quoting (commas inside fields). Use Python's `csv` module
 - One card at a time: expression in large text, four answer buttons (1 correct + 3 distractors, shuffled).
 - On answer: correct → green button + confetti burst; wrong → red button, correct button highlighted green.
 - Example sentence revealed after every answer **directly under the expression, above the answers**, with the `highlight` span marked, plus the type/register meta strip. If the player had scrolled down to answer and the example would be above the screen, the page smooth-scrolls it back into view.
-- "Siguiente →" lives in a **bar fixed to the bottom of the screen** (`#nextBar`, outside `<main>` because the views' fade-in transform would trap a fixed child). It slides up after answering and hides on the next card / view change. `position: fixed` tracks the visible viewport, so mobile browsers keep it above their own bottom toolbar without per-browser code; `env(safe-area-inset-bottom)` (with `viewport-fit=cover`) clears the iPhone home indicator. `#quiz` has bottom padding so the bar never covers the last answer. Also triggered by Enter/Space.
+- "Siguiente →" lives in a **bar fixed to the bottom of the screen** (`#nextBar`, outside `<main>` because the views' fade-in transform would trap a fixed child). It slides up from the bottom at the end of the reveal sequence and hides on the next card / view change. `position: fixed` tracks the visible viewport, so mobile browsers keep it above their own bottom toolbar without per-browser code; `env(safe-area-inset-bottom)` (with `viewport-fit=cover`) clears the iPhone home indicator. `#quiz` has bottom padding so the bar never covers the last answer. Also triggered by Enter/Space.
 - Advancing to the next card scrolls the page back to the top instantly.
 - Keyboard: 1–4 to pick an answer, Enter/Space to advance, Enter/Space on the results screen to go back to the start screen. The start screen has **no custom shortcuts** — it is plain keyboard-navigable: Tab moves level picker → mode buttons, arrow keys change the level inside the picker (radiogroup with roving tabindex), Enter/Space activates. Buttons show a 3px blue `:focus-visible` ring.
 - End screen: final score + %, title and badge icon based on % (< 50% / 50–80% / ≥ 80%), "Jugar de nuevo" reshuffles, list of missed expressions to review.
@@ -74,12 +74,18 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Prompt `¿QUÉ SIGNIFICA?`: small blue mono tag, left-aligned.
 - Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
 - Reveal block (shown after answering, one Mondrian-style stack of joined boxes sharing borders, no shadow):
-  - **Header row**: small blue box, white mono uppercase `Ejemplo de uso`, followed by an empty white box filling the rest of the width (`.example-top::after`), so the top row spans the full block. Sits on top of the example box (no bottom border).
+  - **Header row**: small blue box, white mono uppercase `Ejemplo de uso`, followed by an empty white box filling the rest of the width (`.example-top-fill`), so the top row spans the full block. Sits on top of the example box (no bottom border).
   - **Example box**: white, black border, `16px` padding. No blue left bar and no inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
   - **Meta strip** directly under it (no top border): white cells with mono uppercase values — type (wider cell), then register (omitted for `neutro`; `vulgar` = black cell with white text) — closed by a 16px blue block on the right (on `vulgar` cards: 40px red block with a 20px white pepper icon). No "Tipo/Registro" labels.
 - Results screen (left-aligned): badge circle + title on one row; then a joined **score block** — white box with the big serif `n / N` and a blue box with the `%` — sharing one black border and shadow; then the full-width "Jugar de nuevo" button and the missed-expressions list. No motivational description text.
 - Confetti colours: blue, yellow, red, green, black.
 - All transitions 150–250 ms ease-out.
+- **Reveal sequence** after answering (delays from the click, each step ≤250 ms):
+  1. 0 ms — answers turn green / red (reveal marks pop).
+  2. 150 ms — the reveal block opens (height).
+  3. Each box is **painted in** with a `clip-path` wipe (`.paint`, 250 ms, `cubic-bezier(.6,0,.2,1)`, delay via `--d`): 250 ms example box (from left) → 450 ms type cell (from left) → 550 ms register cell (from right) → 700 ms blue header (from left) + end block (from right) → 850 ms white header filler (from right).
+  4. 900 ms — the Siguiente bar slides up from the bottom (hiding is instant).
+  `prefers-reduced-motion` drops all durations and delays. Because each box is clipped separately, every box in the stack owns its full border and neighbours overlap by `-2.5px`.
 - Mobile-friendly: max-width 520px container, large tap targets.
 
 ### Theme tokens (CSS vars in `:root`)
