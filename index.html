@@ -509,7 +509,8 @@
   #playAgainBtn { width: 100%; justify-content: center; }
   #missed-section { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
   #missed-section[hidden] { display: none; }
-  .missed-heading { margin: 0; font-family: var(--mono); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--ink); text-align: left; }
+  /* section title: same serif as the other headings (sentence case), smaller than the results title */
+  .missed-heading { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.3px; color: var(--ink); text-align: left; }
   #missed-list { display: flex; flex-direction: column; gap: 12px; }
   .missed-card { text-align: left; padding: 16px; border-radius: 4px; background: var(--surface); border: var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
   .missed-card .missed-expression { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 1.05rem; color: var(--ink); }
