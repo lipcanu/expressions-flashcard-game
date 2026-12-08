@@ -31,8 +31,9 @@ Some rows use RFC-4180 quoting (commas inside fields). Use Python's `csv` module
 - Deck shuffled at the start of each session (Fisher–Yates).
 - One card at a time: expression in large text, four answer buttons (1 correct + 3 distractors, shuffled).
 - On answer: correct → green button + confetti burst; wrong → red button, correct button highlighted green.
-- Example sentence revealed after every answer, with the `highlight` span marked, plus the type/register meta strip.
-- "Siguiente →" button advances to next card (also triggered by Enter/Space).
+- Example sentence revealed after every answer **directly under the expression, above the answers**, with the `highlight` span marked, plus the type/register meta strip. If the player had scrolled down to answer and the example would be above the screen, the page smooth-scrolls it back into view.
+- "Siguiente →" lives in a **bar fixed to the bottom of the screen** (`#nextBar`, outside `<main>` because the views' fade-in transform would trap a fixed child). It slides up from the bottom at the end of the reveal sequence and hides on the next card / view change. `position: fixed` tracks the visible viewport, so mobile browsers keep it above their own bottom toolbar without per-browser code; `env(safe-area-inset-bottom)` (with `viewport-fit=cover`) clears the iPhone home indicator. `#quiz` has bottom padding so the bar never covers the last answer. Also triggered by Enter/Space.
+- Advancing to the next card scrolls the page back to the top instantly.
 - Keyboard: 1–4 to pick an answer, Enter/Space to advance, Enter/Space on the results screen to go back to the start screen. The start screen has **no custom shortcuts** — it is plain keyboard-navigable: Tab moves level picker → mode buttons, arrow keys change the level inside the picker (radiogroup with roving tabindex), Enter/Space activates. Buttons show a 3px blue `:focus-visible` ring.
 - End screen: final score + %, title and badge icon based on % (< 50% / 50–80% / ≥ 80%), "Jugar de nuevo" reshuffles, list of missed expressions to review.
 
@@ -42,16 +43,18 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 ### Colour rule
 
-- **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`) and the card header strip.
-- **Red as composition accent:** besides "wrong", red is used for the card's top-right corner block and the bottom-left circle.
-- **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, score box, answer number circles, progress fill, "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
+- **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`), the home button and the card header strip.
+- **Red as composition accent:** besides "wrong", red is used for the card's top-right corner block, the bottom-left circle, and the meta strip's end block on `vulgar` cards.
+- **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, answer number circles, progress fill, "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
 - **Green = correct, red = wrong.** Used only for answer states and the stats-bar icons.
-- **Ink (black) = warning.** The `vulgar` register box is inverted (black bg, white text, Lucide `triangle-alert`) — never red, since red means "wrong".
+- **Vulgar = "spicy".** The `vulgar` register cell is inverted (black bg, white text, no icon), and the meta strip's end block turns from blue to **red** (40px wide) with a white **pepper** icon.
 - **Exception:** start-screen mode icons use a Bauhaus shape set — Rápida = blue circle, Sesión media = red square, Sesión completa = yellow square.
 
 ### Rules
 
-- **No emojis anywhere.** Use [Lucide](https://lucide.dev) icons inlined as SVG (no CDN script tag — paste raw SVG markup so the file works fully offline).
+- **4px grid.** Every spacing and sizing value — padding, margin, gap, offsets, positions, element/icon sizes — is a multiple of 4px. Exempt: border widths (2.5px / 3px), hard shadows (4 / 5 / 7px), text metrics (letter-spacing, underline offset/thickness) and confetti pieces. Where a 5px CTA shadow would make a box look unbalanced, compensate on the grid (e.g. the next bar: 16px above the button, 20px below it, so the gap under the shadow is ~15px).
+
+- **No emojis anywhere.** Use [Lucide](https://lucide.dev) icons inlined as SVG (no CDN script tag — paste raw SVG markup so the file works fully offline). Only exception: the `pepper` icon from [Tabler Icons](https://tabler.io/icons) (MIT, same 24px outline style), because Lucide has none.
 - **No app title/header.** Quiz views start directly with the progress bar.
 - **No page-corner/background decorations** (no floating shapes on the page). The dotted paper is the only background texture. The only decoration is the card's red circle (see Card).
 - Fonts (Google Fonts): **Fraunces 900** for headings, the expression and mode names (sentence case, never uppercase); **Archivo** 400/600/700 for body and answers; **JetBrains Mono** 400/700 for small labels, counts, score, stats and buttons. Body paragraphs are never uppercase.
@@ -63,19 +66,28 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Answers are spaced **20px apart** so the reveal marks (~12px outside the top-right corner) don't overlap the answer above.
 - Correct reveal: `--green` bg, white text. Wrong reveal: `--red` bg, white text. The number circle turns white. Unchosen answers fade to 45% and drop onto their shadow.
 - Reveal mark: white circle with black border pinned ~12px outside the top-right corner; check icon green, x icon red.
-- Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow. Full width inside the quiz and results cards.
-- Progress bar: white track, black border, square ends; fill is **diagonal blue stripes** with a black right edge.
-- Score: mono text, white on a blue box.
+- Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow, fixed `height: 56px` (padding `0 24px`). Full width inside the results card; in the quiz it is full width (max 480px, centred) inside the fixed bottom bar.
+- Next bar: plain off-white (`--sheet`, same as the card) background, 3px black top border, `16px 20px 20px` padding (`16px 16px 20px` at ≤420px), bottom plus the safe-area inset — 16px above the button, 20px below its face so the space under its 5px shadow matches the top.
+- Home button (`#homeBtn`, left of the progress bar): 56×56 yellow square (same height as the CTA, finger-sized), 2.5px black border, `border-radius: 4px`, `4px 4px 0 0` shadow, 24px Lucide `house` icon, `aria-label="Volver al inicio"`. Goes straight back to the start screen (no confirmation — sessions are short), scrolled to the top; the level selection is kept.
+- Top row (`.topbar`, padding `4px 0 16px`): flush with the card — the home button's left edge and the progress box's right edge line up with the card's (and the Siguiente button's) faces; shadows hang outside. Gap 20px = 16px clear after the home button's 4px shadow; the progress box is centred on the home button's face.
+- Progress bar + score: **one joined 32px-tall box** (`.progress-group`, black border, no shadow) — white progress track on the left, black score box on the right, split by a single black line. Fill is **diagonal blue stripes** with a black right edge; the fill is `content-box` so at 100% its edge line is clipped and never doubles the divider.
+- Score: mono text, white on **black** (`--ink`, like the stats bar), `0 12px` padding.
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
 - Prompt `¿QUÉ SIGNIFICA?`: small blue mono tag, left-aligned.
 - Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
 - Reveal block (shown after answering, one Mondrian-style stack of joined boxes sharing borders, no shadow):
-  - **Header row**: small blue box, white mono uppercase `Ejemplo de uso`, followed by an empty white box filling the rest of the width (`.example-top::after`), so the top row spans the full block. Sits on top of the example box (no bottom border).
-  - **Example box**: white, black border, `14px 16px` padding. No blue left bar and no inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
-  - **Meta strip** directly under it (no top border): white cells with mono uppercase values — type (wider cell), then register (omitted for `neutro`; `vulgar` = black cell with white text + warning icon) — closed by a 16px blue block on the right. No "Tipo/Registro" labels.
+  - **Header row**: small blue box, white mono uppercase `Ejemplo de uso`, followed by an empty white box filling the rest of the width (`.example-top-fill`), so the top row spans the full block. Sits on top of the example box (no bottom border).
+  - **Example box**: white, black border, `16px` padding. No blue left bar and no inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
+  - **Meta strip** directly under it (no top border): white cells with mono uppercase values — type (wider cell), then register (omitted for `neutro`; `vulgar` = black cell with white text) — closed by a 16px blue block on the right (on `vulgar` cards: 40px red block with a 20px white pepper icon). No "Tipo/Registro" labels.
 - Results screen (left-aligned): badge circle + title on one row; then a joined **score block** — white box with the big serif `n / N` and a blue box with the `%` — sharing one black border and shadow; then the full-width "Jugar de nuevo" button and the missed-expressions list. No motivational description text.
 - Confetti colours: blue, yellow, red, green, black.
 - All transitions 150–250 ms ease-out.
+- **Reveal sequence** after answering (delays from the click, each step ≤250 ms):
+  1. 0 ms — answers turn green / red (reveal marks pop).
+  2. 150 ms — the reveal block opens (height).
+  3. Each box is **painted in** with a `clip-path` wipe (`.paint`, 250 ms, `cubic-bezier(.6,0,.2,1)`, delay via `--d`): 250 ms example box (from left) → 450 ms type cell (from left) → 550 ms register cell (from right) → 700 ms blue header (from left) + end block (from right) → 850 ms white header filler (from right).
+  4. 900 ms — the Siguiente bar slides up from the bottom (hiding is instant).
+  `prefers-reduced-motion` drops all durations and delays. Because each box is clipped separately, every box in the stack owns its full border and neighbours overlap by `-2.5px`.
 - Mobile-friendly: max-width 520px container, large tap targets.
 
 ### Theme tokens (CSS vars in `:root`)
@@ -99,17 +111,17 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 ## Current quiz UI layout (top → bottom)
 
 ```
-[progress bar (blue stripes on white track) ←——] [score box: n / N]
+[home] [progress bar (blue stripes on white track) ←——|score: n / N]   ← one joined box
                   [black bar: ✓ count | ✗ count]   ← overlaps card top
 [card (yellow strip on top, red top-right block, red circle behind bottom-left):
   [¿QUÉ SIGNIFICA?]   ← blue tag
   <expression text>   ← Fraunces serif
-  [btn 1] [btn 2] [btn 3] [btn 4]   ← white, black border, blue number circles
-  [EJEMPLO DE USO]                         ← blue header box, hidden until answered
+  [EJEMPLO DE USO|          ]              ← blue header box + empty box, hidden until answered
   <example sentence, highlight underlined>
   [LOCUCIÓN | COLOQUIAL |▌]                ← meta strip, blue end block
-  [SIGUIENTE →]   ← yellow
+  [btn 1] [btn 2] [btn 3] [btn 4]   ← white, black border, blue number circles
 ]
+[fixed bottom bar: SIGUIENTE →]   ← yellow, shown after answering
 ```
 
 ## Score / progress semantics

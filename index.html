@@ -67,7 +67,7 @@
     padding: 40px 24px 28px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
   }
   /* yellow header strip with a red block in the top-right corner */
   .card::before {
@@ -99,7 +99,7 @@
   h2 { font-family: var(--serif); font-weight: 900; letter-spacing: -0.5px; color: var(--ink); }
 
   /* Start view */
-  #start .card { gap: 22px; padding: 44px 28px 36px; }
+  #start .card { gap: 24px; padding: 44px 28px 36px; }
   #start h2 { margin: 0; font-size: 2rem; line-height: 1.1; }
 
   .mode-list { width: 100%; display: flex; flex-direction: column; gap: 12px; }
@@ -107,8 +107,8 @@
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
+    gap: 16px;
+    padding: 16px;
     border-radius: 4px;
     background: var(--surface);
     border: var(--border);
@@ -124,7 +124,7 @@
   /* Bauhaus shape set: blue circle, red square, yellow square */
   .mode-btn .mode-icon {
     flex-shrink: 0;
-    width: 42px; height: 42px;
+    width: 40px; height: 40px;
     border: var(--border);
     display: flex;
     align-items: center;
@@ -135,7 +135,7 @@
   }
   #modeMid .mode-icon { background: var(--red); border-radius: 2px; }
   #modeFull .mode-icon { background: var(--yellow); color: var(--ink); border-radius: 2px; }
-  .mode-btn .mode-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .mode-btn .mode-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .mode-btn .mode-name { font-family: var(--serif); font-weight: 900; font-size: 1.1rem; color: var(--ink); }
   .mode-btn .mode-count { font-family: var(--mono); font-size: 0.76rem; color: var(--muted-ink); }
   .mode-btn .mode-arrow { color: var(--ink); flex-shrink: 0; }
@@ -154,8 +154,8 @@
   .seg {
     flex: 1 1 0;
     min-width: 0;
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
-    padding: 10px 10px 9px;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+    padding: 8px 12px;
     background: var(--surface);
     border: 0;
     border-left: var(--border);
@@ -176,27 +176,53 @@
   .seg[aria-checked="true"] .seg-count { color: #fff; }
   .seg:disabled { cursor: not-allowed; color: var(--muted-ink); background: repeating-linear-gradient(-45deg, var(--surface) 0 5px, var(--paper) 5px 10px); }
   .seg:disabled .seg-name, .seg:disabled .seg-count { opacity: 0.55; }
-  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-  .seg:focus-visible { outline-offset: -6px; }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  .seg:focus-visible { outline-offset: -8px; }
   .seg[aria-checked="true"]:focus-visible { outline-color: #fff; }
   .mode-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   /* Quiz view */
+  /* flush with the card's left/right edges; the gap is 16px clear space after the home button's 4px shadow */
   .topbar {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 4px 4px 14px;
+    gap: 20px;
+    padding: 4px 0 16px;
+  }
+  /* back to the start screen: yellow (action), raised like the other buttons */
+  .home-btn {
+    flex-shrink: 0;
+    width: 56px; height: 56px;   /* same height as the Siguiente button: easy to hit with a finger */
+    padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--yellow);
+    color: var(--ink);
+    border: var(--border);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .home-btn svg.lucide { width: 24px; height: 24px; }
+  .home-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--ink); }
+  .home-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  /* progress bar + score joined into one 32px box, split by a black line */
+  .progress-group {
+    flex: 1;
+    display: flex;
+    height: 32px;
+    border: var(--border);
   }
   .progress {
     flex: 1;
-    height: 18px;
     background: var(--surface);
-    border: var(--border);
+    border-right: var(--border);
     overflow: hidden;
   }
   .progress > span {
     display: block;
+    box-sizing: content-box;   /* at 100% the fill's own edge line is clipped, so it never doubles the divider */
     height: 100%;
     width: 0%;
     background: repeating-linear-gradient(-45deg, var(--blue) 0 8px, var(--blue-light) 8px 16px);
@@ -208,9 +234,10 @@
     font-weight: 700;
     font-size: 0.9rem;
     color: #fff;
-    background: var(--blue);
-    border: var(--border);
-    padding: 2px 8px;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
     text-align: center;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -227,7 +254,7 @@
     color: #fff;
     background: var(--blue);
     border: 2px solid var(--ink);
-    padding: 5px 10px;
+    padding: 4px 12px;
   }
   .expression {
     margin: 0;
@@ -256,7 +283,7 @@
     position: relative;
     width: 100%;
     min-height: 60px;
-    padding: 14px 18px 14px 60px;
+    padding: 16px 20px 16px 60px;
     background: var(--surface);
     border: var(--border);
     border-radius: 4px;
@@ -273,8 +300,8 @@
   }
   .answer .num {
     position: absolute;
-    left: 14px;
-    top: 14px;
+    left: 12px;
+    top: 16px;
     width: 32px; height: 32px;
     border-radius: 50%;
     background: var(--blue);
@@ -291,8 +318,8 @@
     position: absolute;
     top: -12px;
     right: -12px;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: #fff;
     border: var(--border);
@@ -317,17 +344,27 @@
   .answer.faded   { opacity: 0.45; box-shadow: none; transform: translate(4px, 4px); }
 
   /* Revealed after answering: example box with a Mondrian strip of joined meta boxes below it */
+  /* Reveal sequence after answering (delays from the click):
+       0ms answers turn green/red → 150ms the block opens → each box is "painted" in with a
+       left/right wipe: 250 example, 450 type, 550 register, 700 blue header + end block,
+       850 white header filler → 900ms Siguiente bar slides up. */
   .reveal-block {
-    margin-top: 6px;
-    opacity: 0;
+    margin-top: -20px;   /* cancels the card gap while hidden */
     max-height: 0;
     overflow: hidden;
-    transform: translateY(-6px);
-    transition: opacity 240ms ease-out, transform 240ms ease-out, max-height 250ms ease-out;
+    transition: max-height 250ms ease-out, margin-top 250ms ease-out;
   }
-  .reveal-block.show { opacity: 1; max-height: 500px; transform: translateY(0); }
+  .reveal-block.show { margin-top: 0; max-height: 500px; transition-delay: 150ms; }
+  /* every box owns its full border; neighbours overlap by one border so lines stay single */
+  .paint { clip-path: inset(0 100% 0 0); }
+  .paint.from-right { clip-path: inset(0 0 0 100%); }
+  .reveal-block.show .paint { animation: paint-left 250ms cubic-bezier(.6, 0, .2, 1) var(--d, 0ms) both; }
+  .reveal-block.show .paint.from-right { animation-name: paint-right; }
+  @keyframes paint-left  { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes paint-right { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
   .example {
-    padding: 14px 16px;
+    margin-top: -2.5px;
+    padding: 16px;
     background: var(--surface);
     border: var(--border);
     color: var(--ink);
@@ -345,36 +382,50 @@
     text-decoration-skip-ink: none;
   }
   /* top row of the stack: blue header box + an empty white box filling the rest */
-  .example-top { display: flex; border: var(--border); border-bottom: 0; }
-  .example-top::after { content: ""; flex: 1; background: var(--surface); }
+  .example-top { display: flex; }
+  .example-top-fill { flex: 1; margin-left: -2.5px; background: var(--surface); border: var(--border); }
   .example-head {
     flex: 0 0 auto;
-    padding: 5px 10px;
+    padding: 4px 12px;
     background: var(--blue);
     color: #fff;
-    border-right: var(--border);
+    border: var(--border);
     font-family: var(--mono);
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
   }
-  .meta { display: flex; background: var(--surface); border: var(--border); border-top: 0; }
-  .meta-cell { flex: 1 1 auto; display: flex; align-items: center; padding: 9px 12px; border-left: var(--border); min-width: 0; }
-  .meta-cell:first-child { border-left: 0; flex-grow: 2; }
-  .meta-value { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-weight: 700; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.2; }
-  /* vulgar: inverted ink block with a warning icon (no red: red means "wrong") */
+  .meta { display: flex; margin-top: -2.5px; }
+  .meta > * + * { margin-left: -2.5px; }
+  .meta-cell { flex: 1 1 auto; display: flex; align-items: center; padding: 8px 12px; background: var(--surface); border: var(--border); min-width: 0; }
+  .meta-cell:first-child { flex-grow: 2; }
+  .meta-value { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-weight: 700; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.2; }
+  /* vulgar: inverted ink cell; the end block turns red with a pepper icon (see .meta-fill.vulgar) */
   .meta-cell.vulgar { background: var(--ink); color: #fff; }
-  .meta-value svg.lucide { width: 13px; height: 13px; stroke-width: 3; }
-  .meta-fill { flex: 0 0 16px; background: var(--blue); border-left: var(--border); }
+  .meta-fill { flex: 0 0 16px; background: var(--blue); border: var(--border); }
+  .meta-fill.vulgar { flex-basis: 40px; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .meta-fill.vulgar svg.lucide { width: 20px; height: 20px; stroke-width: 2.5; }
 
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 4px;
-    min-height: 52px;
+  /* Siguiente lives in a bar fixed to the bottom of the screen. position: fixed is laid out
+     against the visible viewport, so mobile browsers keep it above their own bottom toolbar;
+     env(safe-area-inset-bottom) keeps it clear of the iPhone home indicator. It sits outside
+     <main> because the views' fade-in transform would otherwise trap a fixed child. */
+  .next-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 40;
+    padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
+    background: var(--sheet);
+    border-top: 3px solid var(--ink);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 200ms ease-out, visibility 0s linear 200ms;
   }
-  .actions .btn { width: 100%; justify-content: center; }
+  .next-bar.show { transform: translateY(0); visibility: visible; transition: transform 250ms ease-out 900ms; }
+  .next-bar .btn { display: flex; width: 100%; max-width: 480px; margin: 0 auto; justify-content: center; }
+  /* room under the last answer so the bar never covers it */
+  #quiz { padding-bottom: 104px; }
   .btn {
     appearance: none;
     cursor: pointer;
@@ -383,7 +434,8 @@
     font-size: 1rem;
     text-transform: uppercase;
     letter-spacing: 1px;
-    padding: 14px 22px;
+    height: 56px;          /* fixed so the CTA and the home button share one finger-sized height */
+    padding: 0 24px;
     border-radius: 4px;
     background: var(--yellow);
     color: var(--ink);
@@ -405,9 +457,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    margin: 10px auto -18px;
-    padding: 8px 18px;
+    gap: 16px;
+    margin: 12px auto -20px;
+    padding: 8px 16px;
     background: var(--ink);
     color: #fff;
     border: var(--border);
@@ -419,7 +471,7 @@
   }
   .statsbar .stat { display: inline-flex; align-items: center; gap: 8px; }
   .statsbar .stat .ico {
-    width: 22px; height: 22px;
+    width: 24px; height: 24px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
@@ -429,11 +481,11 @@
   .statsbar .stat.ok .ico  { background: var(--green); }
   .statsbar .stat.err .ico { background: var(--red); }
   .statsbar .sep { color: #666; font-weight: 400; }
-  .statsbar svg { width: 14px; height: 14px; stroke-width: 3.5; color: #fff; }
+  .statsbar svg { width: 16px; height: 16px; stroke-width: 3.5; color: #fff; }
 
   /* Results view */
-  #results .card { gap: 22px; padding: 44px 28px 36px; }
-  .result-head { display: flex; align-items: center; gap: 14px; }
+  #results .card { gap: 24px; padding: 44px 28px 36px; }
+  .result-head { display: flex; align-items: center; gap: 16px; }
   .score-block {
     display: flex;
     align-items: stretch;
@@ -442,11 +494,11 @@
     box-shadow: var(--shadow);
   }
   #playAgainBtn { width: 100%; justify-content: center; }
-  #missed-section { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  #missed-section { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
   #missed-section[hidden] { display: none; }
   .missed-heading { margin: 0; font-family: var(--mono); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--ink); text-align: left; }
   #missed-list { display: flex; flex-direction: column; gap: 12px; }
-  .missed-card { text-align: left; padding: 14px 16px; border-radius: 4px; background: var(--surface); border: var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
+  .missed-card { text-align: left; padding: 16px; border-radius: 4px; background: var(--surface); border: var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
   .missed-card .missed-expression { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 1.05rem; color: var(--ink); }
   .missed-card .missed-meaning { margin: 0; font-size: 0.88rem; color: var(--ink); line-height: 1.45; }
   #results .badge {
@@ -477,7 +529,7 @@
     align-items: center;
     justify-content: center;
     min-width: 96px;
-    padding: 0 18px;
+    padding: 0 20px;
     background: var(--blue);
     color: #fff;
     border-left: 3px solid var(--ink);
@@ -506,14 +558,16 @@
     stroke: currentColor;
   }
   svg.lucide.lg { width: 36px; height: 36px; stroke-width: 2; }
-  .answer .icon svg { width: 18px; height: 18px; stroke-width: 3.5; color: currentColor; }
+  .answer .icon svg { width: 16px; height: 16px; stroke-width: 3.5; color: currentColor; }
 
   @media (max-width: 420px) {
-    main { padding: 18px 14px 56px; }
+    main { padding: 16px 16px 56px; }
+    .next-bar { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); }
     .card::after { left: -28px; bottom: -32px; width: 96px; height: 96px; }
-    .card { padding: 36px 18px 22px; }
+    .card { padding: 36px 16px 24px; }
     .answer { padding: 12px 16px 12px 56px; min-height: 56px; }
-    .seg { padding: 9px 8px 8px; }
+    .answer .num { top: 12px; }
+    .seg { padding: 8px; }
     .seg-count .long { display: none; }
     .seg-count .short { display: inline; }
   }
@@ -521,7 +575,9 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.001ms !important;
+      animation-delay: 0ms !important;
       transition-duration: 0.001ms !important;
+      transition-delay: 0ms !important;
     }
   }
 </style>
@@ -577,8 +633,13 @@
   <!-- Quiz view -->
   <section id="quiz" class="view">
     <div class="topbar">
-      <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
-      <div class="score" id="score" aria-live="polite">0 / 0</div>
+      <button class="home-btn" id="homeBtn" type="button" aria-label="Volver al inicio">
+        <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </button>
+      <div class="progress-group">
+        <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+        <div class="score" id="score" aria-live="polite">0 / 0</div>
+      </div>
     </div>
     <div class="statsbar">
       <span class="stat ok" id="statCorrect">
@@ -594,18 +655,15 @@
     <div class="card">
       <p class="prompt">¿Qué significa?</p>
       <h2 class="expression" id="expression"></h2>
-      <div class="answers" id="answers" role="list"></div>
       <div class="reveal-block" id="reveal">
-        <div class="example-top"><div class="example-head">Ejemplo de uso</div></div>
-        <div class="example"><span class="ex-text" id="exText"></span></div>
+        <div class="example-top">
+          <div class="example-head paint" style="--d: 700ms">Ejemplo de uso</div>
+          <div class="example-top-fill paint from-right" style="--d: 850ms"></div>
+        </div>
+        <div class="example paint" style="--d: 250ms"><span class="ex-text" id="exText"></span></div>
         <div class="meta" id="meta"></div>
       </div>
-      <div class="actions">
-        <button class="btn" id="nextBtn" type="button" hidden>
-          Siguiente
-          <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </button>
-      </div>
+      <div class="answers" id="answers" role="list"></div>
     </div>
   </section>
 
@@ -631,6 +689,12 @@
     </div>
   </section>
 </main>
+<div class="next-bar" id="nextBar">
+  <button class="btn" id="nextBtn" type="button">
+    Siguiente
+    <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  </button>
+</div>
 
 <script>
 // ---------- Data (embedded from expressions.csv) ----------
@@ -737,22 +801,26 @@ const ICONS = {
 };
 
 // ---------- Type / register meta strip ----------
-const ALERT_ICON = '<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+// Tabler Icons "pepper" (MIT) — Lucide has no pepper; same 24px outline style
+const PEPPER_ICON = '<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 11c0 2.21 -2.239 4 -5 4s-5 -1.79 -5 -4a8 8 0 1 0 16 0a3 3 0 0 0 -6 0"/><path d="M16 8c0 -2 2 -4 4 -4"/></svg>';
 // neutro is the default register, so it gets no box
 function fillMeta(el, card) {
   el.innerHTML = '';
-  const add = (value, cls) => {
+  const add = (value, cls, paint, delay) => {
     const c = document.createElement('div');
-    c.className = 'meta-cell' + (cls ? ' ' + cls : '');
+    c.className = 'meta-cell paint ' + paint + (cls ? ' ' + cls : '');
+    c.style.setProperty('--d', delay);
     c.innerHTML = '<span class="meta-value"></span>';
-    if (cls === 'vulgar') c.lastChild.innerHTML = ALERT_ICON;
     c.lastChild.append(value);
     el.appendChild(c);
   };
-  add(card.type);
-  if (card.register !== 'neutro') add(card.register, card.register === 'vulgar' ? 'vulgar' : '');
+  add(card.type, '', 'from-left', '450ms');
+  if (card.register !== 'neutro') add(card.register, card.register === 'vulgar' ? 'vulgar' : '', 'from-right', '550ms');
   const fill = document.createElement('div');
-  fill.className = 'meta-fill';
+  fill.className = 'meta-fill paint from-right';
+  fill.style.setProperty('--d', '700ms');
+  // vulgar: the end block turns red and carries a pepper ("spicy") icon
+  if (card.register === 'vulgar') { fill.classList.add('vulgar'); fill.innerHTML = PEPPER_ICON; }
   el.appendChild(fill);
 }
 
@@ -789,6 +857,7 @@ const $ = (sel) => document.querySelector(sel);
 
 function showView(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  $('#nextBar').classList.remove('show');
   $('#' + id).classList.add('active');
 }
 
@@ -838,7 +907,7 @@ function renderCard() {
   $('#reveal').classList.remove('show');
   $('#exText').textContent = '';
 
-  $('#nextBtn').hidden = true;
+  $('#nextBar').classList.remove('show');
 
   updateProgress();
   // Re-trigger card entrance animation
@@ -893,15 +962,18 @@ function handleAnswer(btn, isCorrect) {
   // Force reflow so transition triggers
   void $('#reveal').offsetWidth;
   $('#reveal').classList.add('show');
+  // The example sits above the answers: if the player scrolled down to answer, bring it back into view
+  const top = $('#reveal').getBoundingClientRect().top;
+  if (top < 16) window.scrollBy({ top: top - 16, behavior: 'smooth' });
 
   $('#score').textContent = `${score + wrong} / ${deck.length}`;
 
-  const next = $('#nextBtn');
-  next.hidden = false;
-  next.focus({ preventScroll: true });
+  $('#nextBar').classList.add('show');
+  $('#nextBtn').focus({ preventScroll: true });
 }
 
 function next() {
+  window.scrollTo({ top: 0, behavior: 'instant' });   // each card starts at the top
   index++;
   if (index >= deck.length) {
     showResults();
@@ -1039,6 +1111,11 @@ $('#modeQuick').addEventListener('click', () => startGame(5));
 $('#modeMid').addEventListener('click', () => startGame(10));
 $('#modeFull').addEventListener('click', () => startGame(currentPool().length));
 $('#nextBtn').addEventListener('click', next);
+// Leave the session (no confirmation: sessions are short) and go back to the start screen
+$('#homeBtn').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  showView('start');
+});
 $('#playAgainBtn').addEventListener('click', () => showView('start'));
 
 document.addEventListener('keydown', (e) => {
