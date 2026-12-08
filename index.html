@@ -206,15 +206,22 @@
   .home-btn svg.lucide { width: 24px; height: 24px; }
   .home-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--ink); }
   .home-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--ink); }
+  /* progress bar + score joined into one 32px box, split by a black line */
+  .progress-group {
+    flex: 1;
+    display: flex;
+    height: 32px;
+    border: var(--border);
+  }
   .progress {
     flex: 1;
-    height: 20px;
     background: var(--surface);
-    border: var(--border);
+    border-right: var(--border);
     overflow: hidden;
   }
   .progress > span {
     display: block;
+    box-sizing: content-box;   /* at 100% the fill's own edge line is clipped, so it never doubles the divider */
     height: 100%;
     width: 0%;
     background: repeating-linear-gradient(-45deg, var(--blue) 0 8px, var(--blue-light) 8px 16px);
@@ -227,8 +234,9 @@
     font-size: 0.9rem;
     color: #fff;
     background: var(--blue);
-    border: var(--border);
-    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
     text-align: center;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -627,8 +635,10 @@
       <button class="home-btn" id="homeBtn" type="button" aria-label="Volver al inicio">
         <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       </button>
-      <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
-      <div class="score" id="score" aria-live="polite">0 / 0</div>
+      <div class="progress-group">
+        <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+        <div class="score" id="score" aria-live="polite">0 / 0</div>
+      </div>
     </div>
     <div class="statsbar">
       <span class="stat ok" id="statCorrect">

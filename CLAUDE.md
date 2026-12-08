@@ -69,8 +69,8 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow, fixed `height: 56px` (padding `0 24px`). Full width inside the results card; in the quiz it is full width (max 480px, centred) inside the fixed bottom bar.
 - Next bar: plain off-white (`--sheet`, same as the card) background, 3px black top border, `16px 20px 20px` padding (`16px 16px 20px` at ≤420px), bottom plus the safe-area inset — 16px above the button, 20px below its face so the space under its 5px shadow matches the top.
 - Home button (`#homeBtn`, left of the progress bar): 56×56 yellow square (same height as the CTA, finger-sized), 2.5px black border, `border-radius: 4px`, `4px 4px 0 0` shadow, 24px Lucide `house` icon, `aria-label="Volver al inicio"`. Goes straight back to the start screen (no confirmation — sessions are short), scrolled to the top; the level selection is kept.
-- Progress bar: white track, black border, square ends; fill is **diagonal blue stripes** with a black right edge.
-- Score: mono text, white on a blue box.
+- Progress bar + score: **one joined 32px-tall box** (`.progress-group`, black border, no shadow) — white progress track on the left, blue score box on the right, split by a single black line. Fill is **diagonal blue stripes** with a black right edge; the fill is `content-box` so at 100% its edge line is clipped and never doubles the divider.
+- Score: mono text, white on blue, `0 12px` padding.
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
 - Prompt `¿QUÉ SIGNIFICA?`: small blue mono tag, left-aligned.
 - Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
@@ -110,7 +110,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 ## Current quiz UI layout (top → bottom)
 
 ```
-[home] [progress bar (blue stripes on white track) ←——] [score box: n / N]
+[home] [progress bar (blue stripes on white track) ←——|score: n / N]   ← one joined box
                   [black bar: ✓ count | ✗ count]   ← overlaps card top
 [card (yellow strip on top, red top-right block, red circle behind bottom-left):
   [¿QUÉ SIGNIFICA?]   ← blue tag
