@@ -45,7 +45,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 - **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`), the home button and the card header strip.
 - **Red as composition accent:** besides "wrong", red is used for the card's top-right corner block, the bottom-left circle, and the meta strip's end block on `vulgar` cards.
-- **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, score box, answer number circles, progress fill, "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
+- **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, answer number circles, progress fill, "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
 - **Green = correct, red = wrong.** Used only for answer states and the stats-bar icons.
 - **Vulgar = "spicy".** The `vulgar` register cell is inverted (black bg, white text, no icon), and the meta strip's end block turns from blue to **red** (40px wide) with a white **pepper** icon.
 - **Exception:** start-screen mode icons use a Bauhaus shape set — Rápida = blue circle, Sesión media = red square, Sesión completa = yellow square.
@@ -70,8 +70,8 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Next bar: plain off-white (`--sheet`, same as the card) background, 3px black top border, `16px 20px 20px` padding (`16px 16px 20px` at ≤420px), bottom plus the safe-area inset — 16px above the button, 20px below its face so the space under its 5px shadow matches the top.
 - Home button (`#homeBtn`, left of the progress bar): 56×56 yellow square (same height as the CTA, finger-sized), 2.5px black border, `border-radius: 4px`, `4px 4px 0 0` shadow, 24px Lucide `house` icon, `aria-label="Volver al inicio"`. Goes straight back to the start screen (no confirmation — sessions are short), scrolled to the top; the level selection is kept.
 - Top row (`.topbar`, padding `4px 0 16px`): flush with the card — the home button's left edge and the progress box's right edge line up with the card's (and the Siguiente button's) faces; shadows hang outside. Gap 20px = 16px clear after the home button's 4px shadow; the progress box is centred on the home button's face.
-- Progress bar + score: **one joined 32px-tall box** (`.progress-group`, black border, no shadow) — white progress track on the left, blue score box on the right, split by a single black line. Fill is **diagonal blue stripes** with a black right edge; the fill is `content-box` so at 100% its edge line is clipped and never doubles the divider.
-- Score: mono text, white on blue, `0 12px` padding.
+- Progress bar + score: **one joined 32px-tall box** (`.progress-group`, black border, no shadow) — white progress track on the left, black score box on the right, split by a single black line. Fill is **diagonal blue stripes** with a black right edge; the fill is `content-box` so at 100% its edge line is clipped and never doubles the divider.
+- Score: mono text, white on **black** (`--ink`, like the stats bar), `0 12px` padding.
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
 - Prompt `¿QUÉ SIGNIFICA?`: small blue mono tag, left-aligned.
 - Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
