@@ -363,10 +363,11 @@
   .meta-cell { flex: 1 1 auto; display: flex; align-items: center; padding: 8px 12px; border-left: var(--border); min-width: 0; }
   .meta-cell:first-child { border-left: 0; flex-grow: 2; }
   .meta-value { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-weight: 700; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.2; }
-  /* vulgar: inverted ink block with a warning icon (no red: red means "wrong") */
+  /* vulgar: inverted ink cell; the end block turns red with a pepper icon (see .meta-fill.vulgar) */
   .meta-cell.vulgar { background: var(--ink); color: #fff; }
-  .meta-value svg.lucide { width: 12px; height: 12px; stroke-width: 3; }
   .meta-fill { flex: 0 0 16px; background: var(--blue); border-left: var(--border); }
+  .meta-fill.vulgar { flex-basis: 40px; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .meta-fill.vulgar svg.lucide { width: 20px; height: 20px; stroke-width: 2.5; }
 
   /* Siguiente lives in a bar fixed to the bottom of the screen. position: fixed is laid out
      against the visible viewport, so mobile browsers keep it above their own bottom toolbar;
@@ -753,7 +754,8 @@ const ICONS = {
 };
 
 // ---------- Type / register meta strip ----------
-const ALERT_ICON = '<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+// Tabler Icons "pepper" (MIT) — Lucide has no pepper; same 24px outline style
+const PEPPER_ICON = '<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 11c0 2.21 -2.239 4 -5 4s-5 -1.79 -5 -4a8 8 0 1 0 16 0a3 3 0 0 0 -6 0"/><path d="M16 8c0 -2 2 -4 4 -4"/></svg>';
 // neutro is the default register, so it gets no box
 function fillMeta(el, card) {
   el.innerHTML = '';
@@ -761,7 +763,6 @@ function fillMeta(el, card) {
     const c = document.createElement('div');
     c.className = 'meta-cell' + (cls ? ' ' + cls : '');
     c.innerHTML = '<span class="meta-value"></span>';
-    if (cls === 'vulgar') c.lastChild.innerHTML = ALERT_ICON;
     c.lastChild.append(value);
     el.appendChild(c);
   };
@@ -769,6 +770,8 @@ function fillMeta(el, card) {
   if (card.register !== 'neutro') add(card.register, card.register === 'vulgar' ? 'vulgar' : '');
   const fill = document.createElement('div');
   fill.className = 'meta-fill';
+  // vulgar: the end block turns red and carries a pepper ("spicy") icon
+  if (card.register === 'vulgar') { fill.classList.add('vulgar'); fill.innerHTML = PEPPER_ICON; }
   el.appendChild(fill);
 }
 
