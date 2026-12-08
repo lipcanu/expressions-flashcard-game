@@ -279,11 +279,16 @@
     gap: 20px;
     margin-top: 8px;
   }
+  /* number + text side by side, top-aligned; the text's first line is centred on the 32px
+     number circle. One-line answers: number and text centred with equal space above/below.
+     Longer answers: the number stays at the top, level with the first line. */
   .answer {
     position: relative;
     width: 100%;
-    min-height: 60px;
-    padding: 16px 20px 16px 60px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px 20px 12px 12px;
     background: var(--surface);
     border: var(--border);
     border-radius: 4px;
@@ -298,10 +303,9 @@
     transition: transform 150ms ease-out, background 200ms ease-out, opacity 200ms ease-out, box-shadow 150ms ease-out;
     -webkit-tap-highlight-color: transparent;
   }
+  .answer .text { margin-top: calc((32px - 1.35em) / 2); }   /* 1.35 = answer line-height */
   .answer .num {
-    position: absolute;
-    left: 12px;
-    top: 16px;
+    flex-shrink: 0;
     width: 32px; height: 32px;
     border-radius: 50%;
     background: var(--blue);
@@ -382,6 +386,15 @@
     text-decoration-skip-ink: none;
   }
   /* top row of the stack: blue header box + an empty white box filling the rest */
+  /* the highlighted expression is a link to the correct answer */
+  .example mark.hl { cursor: pointer; }
+  .example mark.hl:hover { text-decoration-thickness: 4px; }
+  .example mark.hl:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  /* "look here": the correct answer lifts off its shadow twice */
+  .answer.nudge { animation: nudge 360ms ease-out 2; }
+  @keyframes nudge {
+    50% { transform: translate(-4px, -4px); box-shadow: 8px 8px 0 0 var(--ink); }
+  }
   .example-top { display: flex; }
   .example-top-fill { flex: 1; margin-left: -2.5px; background: var(--surface); border: var(--border); }
   .example-head {
@@ -565,8 +578,7 @@
     .next-bar { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); }
     .card::after { left: -28px; bottom: -32px; width: 96px; height: 96px; }
     .card { padding: 36px 16px 24px; }
-    .answer { padding: 12px 16px 12px 56px; min-height: 56px; }
-    .answer .num { top: 12px; }
+    .answer { padding: 12px 16px 12px 12px; gap: 12px; }
     .seg { padding: 8px; }
     .seg-count .long { display: none; }
     .seg-count .short { display: inline; }
@@ -831,8 +843,50 @@ function fillExample(el, card) {
   if (i < 0) { el.textContent = card.example; return; }
   const mark = document.createElement('mark');
   mark.className = 'hl';
+  mark.tabIndex = 0;
+  mark.setAttribute('role', 'button');
+  mark.setAttribute('aria-label', 'Ver la respuesta correcta');
+  mark.addEventListener('click', showCorrectAnswer);
+  mark.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();   // don't also advance to the next card
+      showCorrectAnswer();
+    }
+  });
   mark.textContent = card.highlight;
   el.append(card.example.slice(0, i), mark, card.example.slice(i + card.highlight.length));
+}
+
+// Tapping the highlighted expression points at the correct answer: if it isn't fully visible
+// (the fixed Siguiente bar covers the bottom), scroll it to the top of the screen, then nudge it.
+function waitForScrollEnd(done) {
+  let last = -1, still = 0;
+  const start = performance.now();
+  const tick = () => {
+    still = scrollY === last ? still + 1 : 0;
+    last = scrollY;
+    if (still >= 3 || performance.now() - start > 1200) done();
+    else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function showCorrectAnswer() {
+  const btn = currentButtons.find(b => b.dataset.correct === 'true');
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  const bar = $('#nextBar').classList.contains('show') ? $('#nextBar').offsetHeight : 0;
+  const nudge = () => {
+    btn.classList.remove('nudge');
+    void btn.offsetWidth;   // restart the animation on repeated taps
+    btn.classList.add('nudge');
+  };
+  if (r.top < 16 || r.bottom > innerHeight - bar - 16) {
+    window.scrollBy({ top: r.top - 16, behavior: 'smooth' });
+    waitForScrollEnd(nudge);
+  } else {
+    nudge();
+  }
 }
 
 // ---------- State ----------
@@ -892,6 +946,7 @@ function renderCard() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'answer';
+    btn.addEventListener('animationend', () => btn.classList.remove('nudge'));
     btn.dataset.correct = String(opt.correct);
     btn.innerHTML = `
       <span class="num">${i + 1}</span>
