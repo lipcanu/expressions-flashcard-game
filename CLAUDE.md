@@ -1,6 +1,6 @@
 # Spanish Expressions Card Game
 
-A single-file flashcard quiz to memorise Spanish idiomatic expressions. Opens directly in a browser or on GitHub Pages — no build tools, no npm, no framework.
+A single-file flashcard quiz to memorise Spanish idiomatic expressions. Opens directly in a browser — no build tools, no npm, no framework.
 
 ## Deliverable
 
@@ -141,6 +141,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 ## Repository & deployment
 
 - Remote: `https://github.com/lipcanu/expressions-flashcard-game.git` (default branch: `main`)
-- Live URL: https://lipcanu.github.io/expressions-flashcard-game/ (GitHub Pages, served from root of `main`)
+- Live URL: https://dianalipcanu.com/expresiones — hosted by the portfolio repo (`diana-portfolio-v2`), which serves a copy of `index.html` from `static/expresiones/`. After changing the game here, run `pnpm sync:expresiones` in the portfolio repo and commit there. GitHub Pages is turned off.
+- `<head>` has a description and a canonical link to the live URL.
 - **Never push to GitHub without explicit confirmation from Diana.**
 - Tracked files: `index.html`, `expressions.csv`, `CLAUDE.md`, `README.md`.

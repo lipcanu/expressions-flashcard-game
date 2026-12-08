@@ -2,7 +2,7 @@
 
 A single-file flashcard quiz to memorise Spanish idiomatic expressions (90 so far). Pure HTML/CSS/JS — no build tools, no dependencies.
 
-**Play it:** https://lipcanu.github.io/expressions-flashcard-game/
+**Play it:** https://dianalipcanu.com/expresiones
 
 ## How it works
 
