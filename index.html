@@ -318,14 +318,14 @@
 
   /* Revealed after answering: example box with a Mondrian strip of joined meta boxes below it */
   .reveal-block {
-    margin-top: 6px;
+    margin-top: -18px;   /* cancels the card gap while hidden */
     opacity: 0;
     max-height: 0;
     overflow: hidden;
     transform: translateY(-6px);
-    transition: opacity 240ms ease-out, transform 240ms ease-out, max-height 250ms ease-out;
+    transition: opacity 240ms ease-out, transform 240ms ease-out, max-height 250ms ease-out, margin-top 250ms ease-out;
   }
-  .reveal-block.show { opacity: 1; max-height: 500px; transform: translateY(0); }
+  .reveal-block.show { margin-top: 0; opacity: 1; max-height: 500px; transform: translateY(0); }
   .example {
     padding: 14px 16px;
     background: var(--surface);
@@ -368,13 +368,27 @@
   .meta-value svg.lucide { width: 13px; height: 13px; stroke-width: 3; }
   .meta-fill { flex: 0 0 16px; background: var(--blue); border-left: var(--border); }
 
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 4px;
-    min-height: 52px;
+  /* Siguiente lives in a bar fixed to the bottom of the screen. position: fixed is laid out
+     against the visible viewport, so mobile browsers keep it above their own bottom toolbar;
+     env(safe-area-inset-bottom) keeps it clear of the iPhone home indicator. It sits outside
+     <main> because the views' fade-in transform would otherwise trap a fixed child. */
+  .next-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 40;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(20,20,20,.13) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+    border-top: 3px solid var(--ink);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 200ms ease-out, visibility 0s linear 200ms;
   }
-  .actions .btn { width: 100%; justify-content: center; }
+  .next-bar.show { transform: translateY(0); visibility: visible; transition: transform 200ms ease-out; }
+  .next-bar .btn { display: flex; width: 100%; max-width: 480px; margin: 0 auto; justify-content: center; }
+  /* room under the last answer so the bar never covers it */
+  #quiz { padding-bottom: 92px; }
   .btn {
     appearance: none;
     cursor: pointer;
@@ -510,6 +524,7 @@
 
   @media (max-width: 420px) {
     main { padding: 18px 14px 56px; }
+    .next-bar { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
     .card::after { left: -28px; bottom: -32px; width: 96px; height: 96px; }
     .card { padding: 36px 18px 22px; }
     .answer { padding: 12px 16px 12px 56px; min-height: 56px; }
@@ -594,18 +609,12 @@
     <div class="card">
       <p class="prompt">¿Qué significa?</p>
       <h2 class="expression" id="expression"></h2>
-      <div class="answers" id="answers" role="list"></div>
       <div class="reveal-block" id="reveal">
         <div class="example-top"><div class="example-head">Ejemplo de uso</div></div>
         <div class="example"><span class="ex-text" id="exText"></span></div>
         <div class="meta" id="meta"></div>
       </div>
-      <div class="actions">
-        <button class="btn" id="nextBtn" type="button" hidden>
-          Siguiente
-          <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </button>
-      </div>
+      <div class="answers" id="answers" role="list"></div>
     </div>
   </section>
 
@@ -631,6 +640,12 @@
     </div>
   </section>
 </main>
+<div class="next-bar" id="nextBar">
+  <button class="btn" id="nextBtn" type="button">
+    Siguiente
+    <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  </button>
+</div>
 
 <script>
 // ---------- Data (embedded from expressions.csv) ----------
@@ -789,6 +804,7 @@ const $ = (sel) => document.querySelector(sel);
 
 function showView(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  $('#nextBar').classList.remove('show');
   $('#' + id).classList.add('active');
 }
 
@@ -838,7 +854,7 @@ function renderCard() {
   $('#reveal').classList.remove('show');
   $('#exText').textContent = '';
 
-  $('#nextBtn').hidden = true;
+  $('#nextBar').classList.remove('show');
 
   updateProgress();
   // Re-trigger card entrance animation
@@ -893,15 +909,18 @@ function handleAnswer(btn, isCorrect) {
   // Force reflow so transition triggers
   void $('#reveal').offsetWidth;
   $('#reveal').classList.add('show');
+  // The example sits above the answers: if the player scrolled down to answer, bring it back into view
+  const top = $('#reveal').getBoundingClientRect().top;
+  if (top < 16) window.scrollBy({ top: top - 16, behavior: 'smooth' });
 
   $('#score').textContent = `${score + wrong} / ${deck.length}`;
 
-  const next = $('#nextBtn');
-  next.hidden = false;
-  next.focus({ preventScroll: true });
+  $('#nextBar').classList.add('show');
+  $('#nextBtn').focus({ preventScroll: true });
 }
 
 function next() {
+  window.scrollTo({ top: 0, behavior: 'instant' });   // each card starts at the top
   index++;
   if (index >= deck.length) {
     showResults();

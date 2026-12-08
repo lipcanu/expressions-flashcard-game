@@ -31,8 +31,9 @@ Some rows use RFC-4180 quoting (commas inside fields). Use Python's `csv` module
 - Deck shuffled at the start of each session (Fisher–Yates).
 - One card at a time: expression in large text, four answer buttons (1 correct + 3 distractors, shuffled).
 - On answer: correct → green button + confetti burst; wrong → red button, correct button highlighted green.
-- Example sentence revealed after every answer, with the `highlight` span marked, plus the type/register meta strip.
-- "Siguiente →" button advances to next card (also triggered by Enter/Space).
+- Example sentence revealed after every answer **directly under the expression, above the answers**, with the `highlight` span marked, plus the type/register meta strip. If the player had scrolled down to answer and the example would be above the screen, the page smooth-scrolls it back into view.
+- "Siguiente →" lives in a **bar fixed to the bottom of the screen** (`#nextBar`, outside `<main>` because the views' fade-in transform would trap a fixed child). It slides up after answering and hides on the next card / view change. `position: fixed` tracks the visible viewport, so mobile browsers keep it above their own bottom toolbar without per-browser code; `env(safe-area-inset-bottom)` (with `viewport-fit=cover`) clears the iPhone home indicator. `#quiz` has bottom padding so the bar never covers the last answer. Also triggered by Enter/Space.
+- Advancing to the next card scrolls the page back to the top instantly.
 - Keyboard: 1–4 to pick an answer, Enter/Space to advance, Enter/Space on the results screen to go back to the start screen. The start screen has **no custom shortcuts** — it is plain keyboard-navigable: Tab moves level picker → mode buttons, arrow keys change the level inside the picker (radiogroup with roving tabindex), Enter/Space activates. Buttons show a 3px blue `:focus-visible` ring.
 - End screen: final score + %, title and badge icon based on % (< 50% / 50–80% / ≥ 80%), "Jugar de nuevo" reshuffles, list of missed expressions to review.
 
@@ -63,7 +64,8 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Answers are spaced **20px apart** so the reveal marks (~12px outside the top-right corner) don't overlap the answer above.
 - Correct reveal: `--green` bg, white text. Wrong reveal: `--red` bg, white text. The number circle turns white. Unchosen answers fade to 45% and drop onto their shadow.
 - Reveal mark: white circle with black border pinned ~12px outside the top-right corner; check icon green, x icon red.
-- Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow. Full width inside the quiz and results cards.
+- Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow. Full width inside the results card; in the quiz it is full width (max 480px, centred) inside the fixed bottom bar.
+- Next bar: dotted `--paper` background like the page, 3px black top border, `12px 20px` padding (`10px 14px` at ≤420px) plus the safe-area inset.
 - Progress bar: white track, black border, square ends; fill is **diagonal blue stripes** with a black right edge.
 - Score: mono text, white on a blue box.
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
@@ -104,12 +106,12 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 [card (yellow strip on top, red top-right block, red circle behind bottom-left):
   [¿QUÉ SIGNIFICA?]   ← blue tag
   <expression text>   ← Fraunces serif
-  [btn 1] [btn 2] [btn 3] [btn 4]   ← white, black border, blue number circles
-  [EJEMPLO DE USO]                         ← blue header box, hidden until answered
+  [EJEMPLO DE USO|          ]              ← blue header box + empty box, hidden until answered
   <example sentence, highlight underlined>
   [LOCUCIÓN | COLOQUIAL |▌]                ← meta strip, blue end block
-  [SIGUIENTE →]   ← yellow
+  [btn 1] [btn 2] [btn 3] [btn 4]   ← white, black border, blue number circles
 ]
+[fixed bottom bar: SIGUIENTE →]   ← yellow, shown after answering
 ```
 
 ## Score / progress semantics
