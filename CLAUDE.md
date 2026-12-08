@@ -43,7 +43,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 ### Colour rule
 
-- **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`) and the card header strip.
+- **Yellow = action.** Primary buttons (`Siguiente`, `Jugar de nuevo`), the home button and the card header strip.
 - **Red as composition accent:** besides "wrong", red is used for the card's top-right corner block, the bottom-left circle, and the meta strip's end block on `vulgar` cards.
 - **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, score box, answer number circles, progress fill, "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
 - **Green = correct, red = wrong.** Used only for answer states and the stats-bar icons.
@@ -68,6 +68,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Reveal mark: white circle with black border pinned ~12px outside the top-right corner; check icon green, x icon red.
 - Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow. Full width inside the results card; in the quiz it is full width (max 480px, centred) inside the fixed bottom bar.
 - Next bar: plain off-white (`--sheet`, same as the card) background, 3px black top border, `16px 20px 20px` padding (`16px 16px 20px` at ≤420px), bottom plus the safe-area inset — 16px above the button, 20px below its face so the space under its 5px shadow matches the top.
+- Home button (`#homeBtn`, left of the progress bar): 32×32 yellow square, 2.5px black border, `border-radius: 4px`, `4px 4px 0 0` shadow, 16px Lucide `house` icon, `aria-label="Volver al inicio"`. Goes straight back to the start screen (no confirmation — sessions are short), scrolled to the top; the level selection is kept.
 - Progress bar: white track, black border, square ends; fill is **diagonal blue stripes** with a black right edge.
 - Score: mono text, white on a blue box.
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
@@ -109,7 +110,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 ## Current quiz UI layout (top → bottom)
 
 ```
-[progress bar (blue stripes on white track) ←——] [score box: n / N]
+[home] [progress bar (blue stripes on white track) ←——] [score box: n / N]
                   [black bar: ✓ count | ✗ count]   ← overlaps card top
 [card (yellow strip on top, red top-right block, red circle behind bottom-left):
   [¿QUÉ SIGNIFICA?]   ← blue tag
