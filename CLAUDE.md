@@ -52,6 +52,8 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 
 ### Rules
 
+- **4px grid.** Every spacing and sizing value — padding, margin, gap, offsets, positions, element/icon sizes — is a multiple of 4px. Exempt: border widths (2.5px / 3px), hard shadows (4 / 5 / 7px), text metrics (letter-spacing, underline offset/thickness) and confetti pieces. Where a 5px CTA shadow would make a box look unbalanced, compensate on the grid (e.g. the next bar: 16px above the button, 20px below it, so the gap under the shadow is ~15px).
+
 - **No emojis anywhere.** Use [Lucide](https://lucide.dev) icons inlined as SVG (no CDN script tag — paste raw SVG markup so the file works fully offline).
 - **No app title/header.** Quiz views start directly with the progress bar.
 - **No page-corner/background decorations** (no floating shapes on the page). The dotted paper is the only background texture. The only decoration is the card's red circle (see Card).
@@ -65,7 +67,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Correct reveal: `--green` bg, white text. Wrong reveal: `--red` bg, white text. The number circle turns white. Unchosen answers fade to 45% and drop onto their shadow.
 - Reveal mark: white circle with black border pinned ~12px outside the top-right corner; check icon green, x icon red.
 - Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow. Full width inside the results card; in the quiz it is full width (max 480px, centred) inside the fixed bottom bar.
-- Next bar: dotted `--paper` background like the page, 3px black top border, `12px 20px` padding (`10px 14px` at ≤420px) plus the safe-area inset.
+- Next bar: dotted `--paper` background like the page, 3px black top border, `16px 20px 20px` padding (`16px 16px 20px` at ≤420px), bottom plus the safe-area inset — 16px above the button, 20px below its face so the space under its 5px shadow matches the top.
 - Progress bar: white track, black border, square ends; fill is **diagonal blue stripes** with a black right edge.
 - Score: mono text, white on a blue box.
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
@@ -73,7 +75,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Expression: Fraunces 900, left-aligned, `clamp(1.4rem, 4.8vw, 1.9rem)` so long multi-variant expressions stay compact on small phones. Wrapped in large blue Spanish comillas `« »` (CSS `::before`/`::after`, 1.45em, `line-height: 0` so they don't push line spacing).
 - Reveal block (shown after answering, one Mondrian-style stack of joined boxes sharing borders, no shadow):
   - **Header row**: small blue box, white mono uppercase `Ejemplo de uso`, followed by an empty white box filling the rest of the width (`.example-top::after`), so the top row spans the full block. Sits on top of the example box (no bottom border).
-  - **Example box**: white, black border, `14px 16px` padding. No blue left bar and no inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
+  - **Example box**: white, black border, `16px` padding. No blue left bar and no inline label. The `highlight` span is a `<mark class="hl">`: Archivo 700, 3px blue underline (offset 3px), no background.
   - **Meta strip** directly under it (no top border): white cells with mono uppercase values — type (wider cell), then register (omitted for `neutro`; `vulgar` = black cell with white text + warning icon) — closed by a 16px blue block on the right. No "Tipo/Registro" labels.
 - Results screen (left-aligned): badge circle + title on one row; then a joined **score block** — white box with the big serif `n / N` and a blue box with the `%` — sharing one black border and shadow; then the full-width "Jugar de nuevo" button and the missed-expressions list. No motivational description text.
 - Confetti colours: blue, yellow, red, green, black.
