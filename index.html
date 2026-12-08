@@ -512,9 +512,25 @@
   /* section title: same serif as the other headings (sentence case), smaller than the results title */
   .missed-heading { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.3px; color: var(--ink); text-align: left; }
   #missed-list { display: flex; flex-direction: column; gap: 12px; }
-  .missed-card { text-align: left; padding: 16px; border-radius: 4px; background: var(--surface); border: var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
-  .missed-card .missed-expression { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 1.05rem; color: var(--ink); }
-  .missed-card .missed-meaning { margin: 0; font-size: 0.88rem; color: var(--ink); line-height: 1.45; }
+  /* missed cards: flat Mondrian blocks (not clickable, so no shadow) — expression on top,
+     a black line, then a blue "Def." cell beside the definition */
+  .missed-card { text-align: left; background: var(--surface); border: var(--border); }
+  .missed-card .missed-expression { margin: 0; padding: 12px 16px; border-bottom: var(--border); font-family: var(--serif); font-weight: 900; font-size: 1.05rem; line-height: 1.25; color: var(--ink); }
+  .missed-card .missed-def { display: flex; }
+  .missed-card .missed-def-label {
+    flex: 0 0 auto;
+    padding: 12px;
+    background: var(--blue);
+    color: #fff;
+    border-right: var(--border);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    line-height: calc(0.88rem * 1.45);   /* same line box as the definition, so the label sits on its first line */
+  }
+  .missed-card .missed-meaning { margin: 0; padding: 12px 16px; font-size: 0.88rem; color: var(--ink); line-height: 1.45; }
   #results .badge {
     flex-shrink: 0;
     width: 56px; height: 56px;
@@ -1069,7 +1085,7 @@ function showResults() {
     missedCards.forEach(c => {
       const card = document.createElement('div');
       card.className = 'missed-card';
-      card.innerHTML = `<p class="missed-expression"></p><p class="missed-meaning"></p>`;
+      card.innerHTML = `<p class="missed-expression"></p><div class="missed-def"><span class="missed-def-label">Def.</span><p class="missed-meaning"></p></div>`;
       card.querySelector('.missed-expression').textContent = c.expression;
       card.querySelector('.missed-meaning').textContent = c.correct;
       missedList.appendChild(card);
