@@ -67,7 +67,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - Correct reveal: `--green` bg, white text. Wrong reveal: `--red` bg, white text. The number circle turns white. Unchosen answers fade to 45% and drop onto their shadow.
 - Reveal mark: white circle with black border pinned ~12px outside the top-right corner; check icon green, x icon red.
 - Primary CTA (`.btn`): yellow bg, black text, mono uppercase, `5px 5px 0 0` black shadow. Full width inside the results card; in the quiz it is full width (max 480px, centred) inside the fixed bottom bar.
-- Next bar: plain white (`--surface`) background, 3px black top border, `16px 20px 20px` padding (`16px 16px 20px` at ≤420px), bottom plus the safe-area inset — 16px above the button, 20px below its face so the space under its 5px shadow matches the top.
+- Next bar: plain off-white (`--sheet`, same as the card) background, 3px black top border, `16px 20px 20px` padding (`16px 16px 20px` at ≤420px), bottom plus the safe-area inset — 16px above the button, 20px below its face so the space under its 5px shadow matches the top.
 - Progress bar: white track, black border, square ends; fill is **diagonal blue stripes** with a black right edge.
 - Score: mono text, white on a blue box.
 - Stats bar: black rectangle with white mono text and a blue offset shadow, overlapping the card top edge (negative `margin-bottom`, `z-index`). Green circle around the check, red circle around the X.
