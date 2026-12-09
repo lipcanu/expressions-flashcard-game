@@ -181,6 +181,25 @@
   button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
   .seg:focus-visible { outline-offset: -8px; }
   .seg[aria-checked="true"]:focus-visible { outline-color: #fff; }
+  /* Buttons with a hard shadow: the ring is drawn around the face AND its shadow, 2px clear
+     on every side, so it never touches the shadow (an outline can only follow the face).
+     2px rather than 4px so it also clears the next mode button, 12px below. */
+  .mode-btn:focus-visible, .home-btn:focus-visible, .answer:focus-visible, .btn:focus-visible {
+    outline: none;
+    position: relative;
+  }
+  .mode-btn:focus-visible::after, .home-btn:focus-visible::after,
+  .answer:focus-visible::after, .btn:focus-visible::after {
+    content: "";
+    position: absolute;
+    /* measured from inside the 2.5px border: border + 2px gap + the 3px ring,
+       plus the 4px shadow on the right and bottom */
+    inset: -7.5px -11.5px -11.5px -7.5px;
+    border: 3px solid var(--blue);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .btn:focus-visible::after { inset: -7.5px -12.5px -12.5px -7.5px; } /* 5px shadow */
   .mode-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   /* Quiz view */
