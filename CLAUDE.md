@@ -35,6 +35,7 @@ Some rows use RFC-4180 quoting (commas inside fields). Use Python's `csv` module
 - "Siguiente →" lives in a **bar fixed to the bottom of the screen** (`#nextBar`, outside `<main>` because the views' fade-in transform would trap a fixed child). It slides up from the bottom at the end of the reveal sequence and hides on the next card / view change. `position: fixed` tracks the visible viewport, so mobile browsers keep it above their own bottom toolbar without per-browser code; `env(safe-area-inset-bottom)` (with `viewport-fit=cover`) clears the iPhone home indicator. `#quiz` has bottom padding so the bar never covers the last answer. Also triggered by Enter/Space.
 - Advancing to the next card scrolls the page back to the top instantly.
 - Keyboard: 1–4 to pick an answer, Enter/Space to advance, Enter/Space on the results screen to go back to the start screen. The start screen has **no custom shortcuts** — it is plain keyboard-navigable: Tab moves level picker → mode buttons, arrow keys change the level inside the picker (radiogroup with roving tabindex), Enter/Space activates. Buttons show a 3px blue `:focus-visible` ring.
+- Footer (`.site-footer`, last thing in `<main>`): one centred line «Crafted by Diana Lipcanu», the name a link to https://dianalipcanu.com styled like the example highlight (Archivo 700, 3px blue underline). Hidden during the quiz (the Siguiente bar owns the bottom) and when the page is framed (the portfolio's gallery embeds it).
 - End screen: final score + %, title and badge icon based on % (< 50% / 50–80% / ≥ 80%), "Jugar de nuevo" reshuffles, list of missed expressions to review.
 
 ## UI / style rules — "Bauhaus poster" theme
@@ -48,7 +49,7 @@ Editorial Bauhaus look: cream dotted paper, thick black outlines, hard black off
 - **Blue = info / selection.** `¿QUÉ SIGNIFICA?` tag, selected level segment, answer number circles, progress fill, "Ejemplo de uso" header box, highlight underline, meta-strip end block, stats-bar offset shadow, results badge and % box.
 - **Green = correct, red = wrong.** Used only for answer states and the stats-bar icons.
 - **Vulgar = "spicy".** The `vulgar` register cell is inverted (black bg, white text, no icon), and the meta strip's end block turns from blue to **red** (40px wide) with a white **pepper** icon.
-- **Exception:** start-screen mode icons use a Bauhaus shape set — Rápida = blue circle, Sesión media = red square, Sesión completa = yellow square.
+- **Exception:** start-screen mode icons use a Bauhaus shape set — Sesión rápida = blue circle, Sesión media = red square, Sesión completa = yellow square.
 
 ### Rules
 

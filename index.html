@@ -392,6 +392,28 @@
   .example mark.hl { cursor: pointer; }
   .example mark.hl:hover { text-decoration-thickness: 4px; }
   .example mark.hl:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  /* footer: one centred line, the name underlined like the example highlight */
+  .site-footer {
+    margin: 0;
+    padding-top: 32px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted-ink);
+  }
+  .site-footer a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--blue);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+    text-decoration-skip-ink: none;
+  }
+  .site-footer a:hover { text-decoration-thickness: 4px; }
+  .site-footer a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 2px; }
+  /* hidden mid-quiz (the Siguiente bar owns the bottom) and inside the portfolio's frame */
+  body.in-quiz .site-footer,
+  body.framed .site-footer { display: none; }
   /* "look here": the correct answer lifts off its shadow twice */
   .answer.nudge { animation: nudge 360ms ease-out 2; }
   @keyframes nudge {
@@ -632,7 +654,7 @@
             <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           </span>
           <span class="mode-info">
-            <span class="mode-name">Rápida</span>
+            <span class="mode-name">Sesión rápida</span>
             <span class="mode-count" id="modeQuickCount"></span>
           </span>
           <svg class="lucide mode-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -719,6 +741,7 @@
       </div>
     </div>
   </section>
+  <p class="site-footer">Crafted by <a href="https://dianalipcanu.com">Diana Lipcanu</a></p>
 </main>
 <div class="next-bar" id="nextBar">
   <button class="btn" id="nextBtn" type="button">
@@ -932,7 +955,11 @@ function showView(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   $('#nextBar').classList.remove('show');
   $('#' + id).classList.add('active');
+  document.body.classList.toggle('in-quiz', id === 'quiz');
 }
+
+// Inside the portfolio's gallery frame the footer would link the portfolio to itself.
+if (window.self !== window.top) document.body.classList.add('framed');
 
 // ---------- Game flow ----------
 function startGame(n) {
