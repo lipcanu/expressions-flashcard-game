@@ -46,7 +46,7 @@
   main {
     max-width: 520px;
     margin: 0 auto;
-    padding: 24px 20px 48px;
+    padding: 24px 20px 24px;
     min-height: 100%;
     display: flex;
     flex-direction: column;
@@ -181,6 +181,25 @@
   button:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
   .seg:focus-visible { outline-offset: -8px; }
   .seg[aria-checked="true"]:focus-visible { outline-color: #fff; }
+  /* Buttons with a hard shadow: the ring is drawn around the face AND its shadow, 2px clear
+     on every side, so it never touches the shadow (an outline can only follow the face).
+     2px rather than 4px so it also clears the next mode button, 12px below. */
+  .mode-btn:focus-visible, .home-btn:focus-visible, .answer:focus-visible, .btn:focus-visible {
+    outline: none;
+    position: relative;
+  }
+  .mode-btn:focus-visible::after, .home-btn:focus-visible::after,
+  .answer:focus-visible::after, .btn:focus-visible::after {
+    content: "";
+    position: absolute;
+    /* measured from inside the 2.5px border: border + 2px gap + the 3px ring,
+       plus the 4px shadow on the right and bottom */
+    inset: -7.5px -11.5px -11.5px -7.5px;
+    border: 3px solid var(--blue);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .btn:focus-visible::after { inset: -7.5px -12.5px -12.5px -7.5px; } /* 5px shadow */
   .mode-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   /* Quiz view */
@@ -306,6 +325,11 @@
     -webkit-tap-highlight-color: transparent;
   }
   .answer .text { margin-top: calc((32px - 1.35em) / 2); }   /* 1.35 = answer line-height */
+  /* Longer answers (.multi, set by a ResizeObserver): the circle's top lines up with the
+     first line's cap height instead of the circle centring on its line box. 5px = the cap
+     top's depth in Archivo 600's 1.35 line box (half-leading 2.3 + ascent 14 - cap 11). */
+  .answer.multi .text { margin-top: 0; }
+  .answer.multi .num { margin-top: 5px; }
   .answer .num {
     flex-shrink: 0;
     width: 32px; height: 32px;
@@ -392,6 +416,27 @@
   .example mark.hl { cursor: pointer; }
   .example mark.hl:hover { text-decoration-thickness: 4px; }
   .example mark.hl:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  /* footer: one centred line, the name underlined like the example highlight */
+  .site-footer {
+    margin: 0;
+    padding-top: 32px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted-ink);
+  }
+  .site-footer a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--blue);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+    text-decoration-skip-ink: none;
+  }
+  .site-footer a:hover { text-decoration-thickness: 4px; }
+  .site-footer a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 2px; }
+  /* hidden inside the portfolio's frame */
+  body.framed .site-footer { display: none; }
   /* "look here": the correct answer lifts off its shadow twice */
   .answer.nudge { animation: nudge 360ms ease-out 2; }
   @keyframes nudge {
@@ -439,8 +484,9 @@
   }
   .next-bar.show { transform: translateY(0); visibility: visible; transition: transform 250ms ease-out 900ms; }
   .next-bar .btn { display: flex; width: 100%; max-width: 480px; margin: 0 auto; justify-content: center; }
-  /* room under the last answer so the bar never covers it */
-  #quiz { padding-bottom: 104px; }
+  /* in the quiz the page ends 96px (the bar's height) lower, so the bar never covers the
+     last answer or the footer when scrolled to the end */
+  body.in-quiz main { padding-bottom: calc(24px + 96px + env(safe-area-inset-bottom)); }
   .btn {
     appearance: none;
     cursor: pointer;
@@ -593,7 +639,7 @@
   .answer .icon svg { width: 16px; height: 16px; stroke-width: 3.5; color: currentColor; }
 
   @media (max-width: 420px) {
-    main { padding: 16px 16px 56px; }
+    main { padding: 16px 16px 24px; }
     .next-bar { padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); }
     .card::after { left: -28px; bottom: -32px; width: 96px; height: 96px; }
     .card { padding: 36px 16px 24px; }
@@ -632,7 +678,7 @@
             <svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           </span>
           <span class="mode-info">
-            <span class="mode-name">Rápida</span>
+            <span class="mode-name">Sesión rápida</span>
             <span class="mode-count" id="modeQuickCount"></span>
           </span>
           <svg class="lucide mode-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -719,6 +765,7 @@
       </div>
     </div>
   </section>
+  <p class="site-footer">Crafted by <a href="https://dianalipcanu.com">Diana Lipcanu</a></p>
 </main>
 <div class="next-bar" id="nextBar">
   <button class="btn" id="nextBtn" type="button">
@@ -928,11 +975,24 @@ function shuffle(arr) {
 
 const $ = (sel) => document.querySelector(sel);
 
+// Marks answers whose text wraps, so the number circle top-aligns with the first line
+// (see .answer.multi). Re-checked on every resize, and once the web font has loaded.
+const answerLines = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    const lh = parseFloat(getComputedStyle(target).lineHeight);
+    target.parentElement.classList.toggle('multi', target.offsetHeight > lh * 1.5);
+  }
+});
+
 function showView(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   $('#nextBar').classList.remove('show');
   $('#' + id).classList.add('active');
+  document.body.classList.toggle('in-quiz', id === 'quiz');
 }
+
+// Inside the portfolio's gallery frame the footer would link the portfolio to itself.
+if (window.self !== window.top) document.body.classList.add('framed');
 
 // ---------- Game flow ----------
 function startGame(n) {
@@ -958,6 +1018,7 @@ function renderCard() {
   ]);
 
   const answersEl = $('#answers');
+  answerLines.disconnect();
   answersEl.innerHTML = '';
   currentButtons = [];
 
@@ -973,6 +1034,7 @@ function renderCard() {
       <span class="icon"></span>
     `;
     btn.querySelector('.text').textContent = opt.text;
+    answerLines.observe(btn.querySelector('.text'));
     btn.addEventListener('click', () => handleAnswer(btn, opt.correct));
     answersEl.appendChild(btn);
     currentButtons.push(btn);
