@@ -325,6 +325,11 @@
     -webkit-tap-highlight-color: transparent;
   }
   .answer .text { margin-top: calc((32px - 1.35em) / 2); }   /* 1.35 = answer line-height */
+  /* Longer answers (.multi, set by a ResizeObserver): the circle's top lines up with the
+     first line's cap height instead of the circle centring on its line box. 5px = the cap
+     top's depth in Archivo 600's 1.35 line box (half-leading 2.3 + ascent 14 - cap 11). */
+  .answer.multi .text { margin-top: 0; }
+  .answer.multi .num { margin-top: 5px; }
   .answer .num {
     flex-shrink: 0;
     width: 32px; height: 32px;
@@ -970,6 +975,15 @@ function shuffle(arr) {
 
 const $ = (sel) => document.querySelector(sel);
 
+// Marks answers whose text wraps, so the number circle top-aligns with the first line
+// (see .answer.multi). Re-checked on every resize, and once the web font has loaded.
+const answerLines = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    const lh = parseFloat(getComputedStyle(target).lineHeight);
+    target.parentElement.classList.toggle('multi', target.offsetHeight > lh * 1.5);
+  }
+});
+
 function showView(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   $('#nextBar').classList.remove('show');
@@ -1004,6 +1018,7 @@ function renderCard() {
   ]);
 
   const answersEl = $('#answers');
+  answerLines.disconnect();
   answersEl.innerHTML = '';
   currentButtons = [];
 
@@ -1019,6 +1034,7 @@ function renderCard() {
       <span class="icon"></span>
     `;
     btn.querySelector('.text').textContent = opt.text;
+    answerLines.observe(btn.querySelector('.text'));
     btn.addEventListener('click', () => handleAnswer(btn, opt.correct));
     answersEl.appendChild(btn);
     currentButtons.push(btn);
